@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AegisTextStyles, MouseGradient, ClickRipples, WordAnimator } from "@/components/ui/text-styles"
+import { Footerdemo } from "@/components/ui/footer-section"
 
 export const metadata: Metadata = {
     title: "AegisTrace — AI Agent Observability & Audit SDK",
@@ -21,8 +23,15 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en">
-            <body>{children}</body>
+        <html lang="en" className="dark">
+            <body>
+                <AegisTextStyles />
+                <WordAnimator />
+                <MouseGradient />
+                <ClickRipples />
+                {children}
+                <Footerdemo />
+            </body>
         </html>
     );
 }
