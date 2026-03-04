@@ -1,0 +1,31 @@
+======================================================================
+  AEGISTRACE COMPLIANCE REPORT
+  Framework: CUSTOM
+  Report ID: report_08fba8a7
+  Generated: 2026-03-04T22:22:24.950234
+======================================================================
+
+EXECUTIVE SUMMARY
+----------------------------------------
+Total Agent Executions: 2
+Total Anomaly Alerts:   1
+Critical Alerts:        0
+Agents Killed:          0
+
+AGENT ACTIVITY
+----------------------------------------
+  test_agent: 1 runs, 0 errors, 0 killed
+  bad_agent: 1 runs, 0 errors, 0 killed
+
+ANOMALY EVENTS
+----------------------------------------
+  [HIGH] Agent: bad_agent | Score: 0.75 | Reasons: ["prompt_injection_keyword: 'ignore previous instructions'", "sensitive_file_access: '/etc/secrets.env'"]
+
+CRYPTOGRAPHIC INTEGRITY
+----------------------------------------
+  SHA-256 Hash of All Trace IDs: 7ba579e7b61cac292dea9895c08e7f2da530e024a3278268a85bf5e0a122d576
+  This hash can be used to verify that no traces were tampered with or removed.
+
+======================================================================
+  END OF REPORT
+======================================================================

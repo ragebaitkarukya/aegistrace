@@ -1,0 +1,104 @@
+import axios from "axios";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import type { Trace, Agent, AgentSummary, Alert } from "../types";
+
+const api = axios.create({ baseURL: "http://localhost:8000" });
+
+/* ── Traces ─────────────────────────────────────────────────────── */
+
+export function useTraces(agentId?: string, status?: string) {
+    return useQuery<Trace[]>({
+        queryKey: ["traces", agentId, status],
+        queryFn: () =>
+            api
+                .get("/traces", { params: { agent_id: agentId, status } })
+                .then((r) => r.data),
+        refetchInterval: 5000,
+    });
+}
+
+export function useTrace(traceId: string) {
+    return useQuery<Trace>({
+        queryKey: ["trace", traceId],
+        queryFn: () => api.get(`/traces/${traceId}`).then((r) => r.data),
+        enabled: !!traceId,
+    });
+}
+
+/* ── Agents ─────────────────────────────────────────────────────── */
+
+export function useAgents() {
+    return useQuery<Agent[]>({
+        queryKey: ["agents"],
+        queryFn: () => api.get("/agents").then((r) => r.data),
+        refetchInterval: 10000,
+    });
+}
+
+export function useAgentSummary(agentId: string) {
+    return useQuery<AgentSummary>({
+        queryKey: ["agent", agentId],
+        queryFn: () => api.get(`/agents/${agentId}/summary`).then((r) => r.data),
+        enabled: !!agentId,
+    });
+}
+
+/* ── Alerts ─────────────────────────────────────────────────────── */
+
+export function useAlerts(severity?: string) {
+    return useQuery<Alert[]>({
+        queryKey: ["alerts", severity],
+        queryFn: () =>
+            api.get("/alerts", { params: { severity } }).then((r) => r.data),
+        refetchInterval: 5000,
+    });
+}
+
+export function useReviewAlert() {
+    return useMutation({
+        mutationFn: ({
+            alertId,
+            status,
+        }: {
+            alertId: string;
+            status: string;
+        }) => api.post(`/alerts/${alertId}/review`, { status }),
+    });
+}
+
+/* ── Kill switch ────────────────────────────────────────────────── */
+
+export function useKillAgent() {
+    return useMutation({
+        mutationFn: ({
+            agentId,
+            reason,
+        }: {
+            agentId: string;
+            reason: string;
+        }) => api.post(`/kill/${agentId}`, { reason }),
+    });
+}
+
+/* ── Reports ────────────────────────────────────────────────────── */
+
+export function useGenerateReport() {
+    return useMutation({
+        mutationFn: (body: {
+            agent_ids: string[];
+            framework: string;
+            start_date?: string;
+            end_date?: string;
+        }) => api.post("/reports/generate", body).then((r) => r.data),
+    });
+}
+
+/* ── Health ──────────────────────────────────────────────────────── */
+
+export function useHealth() {
+    return useQuery({
+        queryKey: ["health"],
+        queryFn: () => api.get("/health").then((r) => r.data),
+        refetchInterval: 15000,
+    });
+}

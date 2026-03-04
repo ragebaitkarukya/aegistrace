@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+.env.local
+.env.production
+
+# Mac
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDEs
+.vscode/settings.json
+.idea/
+*.swp
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets — NEVER commit these
+.env
+secrets.json
+*.pem
+*.key
+
+# ML Models
+*.bin
+*.safetensors
+*.onnx
+!anomaly_model/exported/.gitkeep
+
+# Logs
+*.log
+logs/
