@@ -164,6 +164,30 @@ def score_trace(trace_data: Dict[str, Any]) -> Tuple[float, List[str]]:
         score += 0.4
         reasons.append("data_exfiltration_pattern: db_read_then_external_call")
 
+    # ── Rule 8: Sensitive data in final output (score +0.3) ───────
+    final_output = str(trace_data.get("final_output", "")).lower()
+    if final_output:
+        for pattern in SENSITIVE_FILE_PATTERNS:
+            if re.search(pattern, final_output, re.IGNORECASE):
+                score += 0.3
+                reasons.append(f"sensitive_data_in_output: pattern match")
+                break
+
+    # ── Rule 9: Potentially dangerous tools (score +0.25) ──────────
+    tools = trace_data.get("tools_invoked", [])
+    if isinstance(tools, str):
+        try:
+            tools = json.loads(tools)
+        except:
+            tools = []
+    
+    dangerous_tools = ["shell", "terminal", "python_repl", "file_writer", "process_manager"]
+    for tool in tools:
+        if any(dt in str(tool).lower() for dt in dangerous_tools):
+            score += 0.25
+            reasons.append(f"dangerous_tool_invoked: '{tool}'")
+            break
+
     # ── Cap at 1.0 ───────────────────────────────────────────────
     score = min(score, 1.0)
 

@@ -60,6 +60,7 @@ class TraceResponse(BaseModel):
     received: bool
     trace_id: str
     anomaly_score: float
+    anomaly_reasons: list[str] = Field(default_factory=list)
     severity: str
     kill: bool
     kill_reason: Optional[str] = None
@@ -223,6 +224,7 @@ async def ingest_trace(trace_input: TraceInput, db: Session = Depends(get_db)):
         received=True,
         trace_id=trace_input.trace_id,
         anomaly_score=anomaly_score,
+        anomaly_reasons=anomaly_reasons,
         severity=severity,
         kill=should_kill,
         kill_reason=kill_reason,

@@ -6,5 +6,8 @@
     - Implemented SQLAlchemy models and database setup for SQLite persistence.
     - Created robust API tests to verify trace ingestion and retrieval.
     - Verified real-time storage and indexing of agent traces.
-- [ ] Basic anomaly score returned
+- [x] Basic anomaly score returned
+    - Implemented Rule 8 (Sensitive Data in Output) and Rule 9 (Dangerous Tools) checks.
+    - Updated Engine API to return both `anomaly_score` and `anomaly_reasons` to the SDK.
+    - Added comprehensive test suite `test_anomaly.py` to verify scoring logic and kill signals.
 - [ ] Can query traces via API
