@@ -2,3 +2,9 @@
     - Created comprehensive tests for LangChain callback handler.
     - Fixed import path issues for modern langchain-core.
     - Implemented `active_trace` context management in `AegisTracer` for seamless integration.
+- [x] Engine receives and stores traces in SQLite
+    - Implemented SQLAlchemy models and database setup for SQLite persistence.
+    - Created robust API tests to verify trace ingestion and retrieval.
+    - Verified real-time storage and indexing of agent traces.
+- [ ] Basic anomaly score returned
+- [ ] Can query traces via API
