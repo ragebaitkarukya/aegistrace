@@ -10,4 +10,7 @@
     - Implemented Rule 8 (Sensitive Data in Output) and Rule 9 (Dangerous Tools) checks.
     - Updated Engine API to return both `anomaly_score` and `anomaly_reasons` to the SDK.
     - Added comprehensive test suite `test_anomaly.py` to verify scoring logic and kill signals.
-- [ ] Can query traces via API
+- [x] Can query traces via API
+    - Implemented `start_date` and `end_date` filters in `GET /traces` for time-range based forensic analysis.
+    - Verified all query endpoints including per-agent summaries, traces, alerts, and killed status.
+    - Added comprehensive test suite `test_queries.py` to ensure robust filtering and data retrieval.

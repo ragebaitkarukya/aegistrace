@@ -235,6 +235,8 @@ async def ingest_trace(trace_input: TraceInput, db: Session = Depends(get_db)):
 def list_traces(
     agent_id: Optional[str] = None,
     status: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
     limit: int = Query(default=100, le=1000),
     offset: int = 0,
     db: Session = Depends(get_db),
@@ -246,6 +248,10 @@ def list_traces(
         query = query.filter(TraceRecord.agent_id == agent_id)
     if status:
         query = query.filter(TraceRecord.status == status)
+    if start_date:
+        query = query.filter(TraceRecord.timestamp >= start_date)
+    if end_date:
+        query = query.filter(TraceRecord.timestamp <= end_date)
 
     traces = query.offset(offset).limit(limit).all()
 
