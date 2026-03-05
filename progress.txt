@@ -1,0 +1,4 @@
+- [x] SDK captures traces from a LangChain agent
+    - Created comprehensive tests for LangChain callback handler.
+    - Fixed import path issues for modern langchain-core.
+    - Implemented `active_trace` context management in `AegisTracer` for seamless integration.

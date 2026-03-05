@@ -11,7 +11,7 @@ from .schema import TraceLog, ActionLog
 # ── Guard imports ─────────────────────────────────────────────────
 # LangChain is an optional dependency — only fail when actually used.
 try:
-    from langchain.callbacks.base import BaseCallbackHandler
+    from langchain_core.callbacks.base import BaseCallbackHandler
 
     _HAS_LANGCHAIN = True
 except ImportError:

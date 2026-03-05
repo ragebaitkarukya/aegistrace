@@ -134,6 +134,28 @@ class TestAegisTracer:
         h2 = self.tracer._hash("input_b")
         assert h1 != h2
 
+    def test_active_trace_context(self):
+        """Active trace should be available inside the decorated function."""
+
+        @self.tracer.watch(agent_id="context_test")
+        def agent(task: str):
+            active = self.tracer.get_active_trace()
+            assert active.agent_id == "context_test"
+            assert active.prompt_received == task
+            return "ok"
+
+        with patch.object(self.tracer._transport, "send_sync", return_value=None):
+            agent(task="check context")
+
+        # After execution, active trace should be None again
+        assert self.tracer.active_trace is None
+
+    def test_get_active_trace_fallback(self):
+        """get_active_trace should return a dummy trace when called outside a decorator."""
+        trace = self.tracer.get_active_trace()
+        assert trace.agent_id == "unwrapped_agent"
+
+
 
 class TestAgentKilledException:
     def test_exception_message(self):

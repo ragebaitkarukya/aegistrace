@@ -7,13 +7,19 @@ import time
 import hashlib
 import asyncio
 import functools
+import contextvars
 import uuid
 from datetime import datetime
 from functools import wraps
-from typing import Optional
+from typing import Optional, Any
 
 from .schema import TraceLog, ActionLog
 from .transport import TraceTransport
+
+# Global context for the active trace in the current execution flow
+_active_trace: contextvars.ContextVar[Optional[TraceLog]] = contextvars.ContextVar(
+    "_active_trace", default=None
+)
 
 
 class AgentKilledException(Exception):
@@ -56,6 +62,21 @@ class AegisTracer:
         self.enabled = enabled
         self._session_id = f"sess_{uuid.uuid4().hex[:6]}"
         self._transport = TraceTransport(engine_url)
+
+    @property
+    def active_trace(self) -> Optional[TraceLog]:
+        """Returns the currently active trace in this context, if any."""
+        return _active_trace.get()
+
+    def get_active_trace(self) -> TraceLog:
+        """
+        Returns the active trace.
+        If no trace is active, returns a placeholder to prevent crashes.
+        """
+        trace = _active_trace.get()
+        if trace is None:
+            return TraceLog(agent_id="unwrapped_agent")
+        return trace
 
     def configure(
         self,
@@ -113,6 +134,9 @@ class AegisTracer:
                     input_data_hash=self._hash(str(task_description)),
                 )
 
+                # Set as active trace for this context
+                token = _active_trace.set(trace)
+
                 try:
                     result = func(*args, **kwargs)
 
@@ -139,6 +163,9 @@ class AegisTracer:
                     raise
 
                 finally:
+                    # Reset context
+                    _active_trace.reset(token)
+
                     # ALWAYS send trace — even on error, even if killed
                     response = self._transport.send_sync(trace)
 
@@ -190,12 +217,16 @@ class AegisTracer:
                     or (str(args[0]) if args else "")
                 )
 
+                # Create trace object
                 trace = TraceLog(
                     agent_id=agent_id,
                     session_id=self._session_id,
                     prompt_received=str(task_description),
                     input_data_hash=self._hash(str(task_description)),
                 )
+
+                # Set as active trace for this context
+                token = _active_trace.set(trace)
 
                 try:
                     result = await func(*args, **kwargs)
@@ -221,6 +252,9 @@ class AegisTracer:
                     raise
 
                 finally:
+                    # Reset context
+                    _active_trace.reset(token)
+
                     response = await self._transport.send_async(trace)
 
                     if response and response.get("kill"):
