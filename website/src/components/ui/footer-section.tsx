@@ -1,157 +1,188 @@
 "use client"
+import React, { useState } from "react"
+import Link from "next/link"
+import { Shield, Twitter, Github, Linkedin, Send, ArrowUpRight } from "lucide-react"
 
-import * as React from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { Facebook, Instagram, Linkedin, Moon, Send, Sun, Twitter } from "lucide-react"
+const FOOTER_LINKS = {
+    Product: [
+        { label: "Features", href: "/features" },
+        { label: "Pricing", href: "/pricing" },
+        { label: "Changelog", href: "/changelog" },
+        { label: "Roadmap", href: "/changelog" },
+        { label: "Status", href: "#" },
+    ],
+    Developers: [
+        { label: "Docs", href: "/docs" },
+        { label: "Quick Start", href: "/docs" },
+        { label: "API Reference", href: "/docs" },
+        { label: "GitHub", href: "https://github.com/sad-bilota/aegistrace", external: true },
+        { label: "PyPI Package", href: "https://pypi.org/project/aegistrace", external: true },
+    ],
+    Company: [
+        { label: "About", href: "#" },
+        { label: "Waitlist", href: "/waitlist" },
+        { label: "Privacy", href: "/privacy" },
+        { label: "Terms", href: "/terms" },
+        { label: "Contact", href: "mailto:hello@aegistrace.dev" },
+    ],
+}
 
-function Footerdemo() {
-    const [isDarkMode, setIsDarkMode] = React.useState(true)
+const SOCIAL_LINKS = [
+    { icon: Twitter, label: "Twitter", href: "https://twitter.com" },
+    { icon: Github, label: "GitHub", href: "https://github.com/sad-bilota/aegistrace" },
+    { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
+]
 
-    React.useEffect(() => {
-        if (isDarkMode) {
-            document.documentElement.classList.add("dark")
-        } else {
-            document.documentElement.classList.remove("dark")
-        }
-    }, [isDarkMode])
+export function Footerdemo() {
+    const [email, setEmail] = useState("")
+    const [submitted, setSubmitted] = useState(false)
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!email) return
+        setSubmitted(true)
+        setEmail("")
+    }
 
     return (
-        <footer className="relative border-t bg-background text-foreground transition-colors duration-300">
-            <div className="container mx-auto px-4 py-12 md:px-6 lg:px-8">
-                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-                    <div className="relative">
-                        <h2 className="mb-4 text-3xl font-bold tracking-tight">Stay Connected</h2>
-                        <p className="mb-6 text-muted-foreground">
-                            Join our newsletter for the latest updates and exclusive offers.
+        <footer className="border-t border-[rgb(var(--aegis-bg-border))] bg-[rgb(var(--aegis-bg-primary))]">
+            <div className="max-w-5xl mx-auto px-6">
+
+                {/* ── Main columns ── */}
+                <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+
+                    {/* Brand column */}
+                    <div className="flex flex-col gap-6">
+                        <Link href="/" className="flex items-center gap-2.5 w-fit">
+                            <div className="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center shadow-md shadow-violet-600/30">
+                                <Shield className="w-4 h-4 text-white" strokeWidth={2.5} />
+                            </div>
+                            <span className="font-semibold text-[15px] tracking-tight text-[rgb(var(--aegis-text-primary))]">
+                                Aegis<span className="text-violet-500">Trace</span>
+                            </span>
+                        </Link>
+
+                        <p className="text-[13.5px] text-[rgb(var(--aegis-text-muted))] leading-relaxed max-w-[200px]">
+                            Local AI agent observability. Zero cloud. Full control.
                         </p>
-                        <form className="relative">
-                            <Input
-                                type="email"
-                                placeholder="Enter your email"
-                                className="pr-12 backdrop-blur-sm"
-                            />
-                            <Button
-                                type="submit"
-                                size="icon"
-                                className="absolute right-1 top-1 h-8 w-8 rounded-full bg-primary text-primary-foreground transition-transform hover:scale-105"
-                            >
-                                <Send className="h-4 w-4" />
-                                <span className="sr-only">Subscribe</span>
-                            </Button>
-                        </form>
-                        <div className="absolute -right-4 top-0 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
-                    </div>
-                    <div>
-                        <h3 className="mb-4 text-lg font-semibold">Quick Links</h3>
-                        <nav className="space-y-2 text-sm">
-                            <a href="/" className="block transition-colors hover:text-primary">Home</a>
-                            <a href="/#features" className="block transition-colors hover:text-primary">Features</a>
-                            <a href="/pricing" className="block transition-colors hover:text-primary">Pricing</a>
-                            <a href="https://github.com/sad-bilota/aegistrace" className="block transition-colors hover:text-primary" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        </nav>
-                    </div>
-                    <div>
-                        <h3 className="mb-4 text-lg font-semibold">Contact Us</h3>
-                        <address className="space-y-2 text-sm not-italic">
-                            <p>AegisTrace</p>
-                            <p>Built for AI Engineers</p>
-                            <p>hello@aegistrace.dev</p>
-                            <p>
+
+                        {/* Privacy callout */}
+                        <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] w-fit">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                            <span className="text-[11.5px] text-[rgb(var(--aegis-text-muted))]">
+                                Zero telemetry. Your data stays local.
+                            </span>
+                        </div>
+
+                        {/* Social icons */}
+                        <div className="flex items-center gap-3">
+                            {SOCIAL_LINKS.map(({ icon: Icon, label, href }) => (
                                 <a
-                                    href="https://github.com/sad-bilota/aegistrace"
-                                    className="transition-colors hover:text-primary"
+                                    key={label}
+                                    href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    aria-label={label}
+                                    className="w-8 h-8 rounded-lg flex items-center justify-center bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] hover:border-violet-500/40 transition-all duration-150"
                                 >
-                                    GitHub: /aegistrace
+                                    <Icon className="w-3.5 h-3.5" />
                                 </a>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Three link columns */}
+                    {Object.entries(FOOTER_LINKS).map(([category, links]) => (
+                        <div key={category} className="flex flex-col gap-5">
+                            <p className="text-[11.5px] font-semibold tracking-[0.12em] uppercase text-[rgb(var(--aegis-text-muted))]">
+                                {category}
                             </p>
-                        </address>
-                    </div>
-                    <div className="relative">
-                        <h3 className="mb-4 text-lg font-semibold">Follow Us</h3>
-                        <div className="mb-6 flex space-x-4">
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className="rounded-full">
-                                            <Twitter className="h-4 w-4" />
-                                            <span className="sr-only">Twitter</span>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Follow us on Twitter</p></TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className="rounded-full">
-                                            <Linkedin className="h-4 w-4" />
-                                            <span className="sr-only">LinkedIn</span>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Connect on LinkedIn</p></TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className="rounded-full">
-                                            <Instagram className="h-4 w-4" />
-                                            <span className="sr-only">Instagram</span>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Follow on Instagram</p></TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className="rounded-full">
-                                            <Facebook className="h-4 w-4" />
-                                            <span className="sr-only">Facebook</span>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Follow on Facebook</p></TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
+                            <ul className="flex flex-col gap-3.5">
+                                {links.map(link => (
+                                    <li key={link.label}>
+                                        <Link
+                                            href={link.href}
+                                            target={"external" in link && link.external ? "_blank" : undefined}
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-1 text-[13.5px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors duration-150 w-fit group"
+                                        >
+                                            {link.label}
+                                            {"external" in link && link.external && (
+                                                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-60 transition-opacity -translate-y-px" />
+                                            )}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                        <div className="flex items-center space-x-2">
-                            <Sun className="h-4 w-4" />
-                            <Switch
-                                id="dark-mode"
-                                checked={isDarkMode}
-                                onCheckedChange={setIsDarkMode}
-                            />
-                            <Moon className="h-4 w-4" />
-                            <Label htmlFor="dark-mode" className="sr-only">
-                                Toggle dark mode
-                            </Label>
+                    ))}
+                </div>
+
+                {/* ── Newsletter strip (its own clearly separated row) ── */}
+                <div className="py-10 border-t border-[rgb(var(--aegis-bg-border))]">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                        <div>
+                            <p className="text-[14px] font-medium text-[rgb(var(--aegis-text-primary))] mb-1">
+                                Stay in the loop
+                            </p>
+                            <p className="text-[13px] text-[rgb(var(--aegis-text-muted))]">
+                                Get notified when we ship new features or release updates.
+                            </p>
                         </div>
+                        {submitted ? (
+                            <div className="flex items-center gap-2 text-emerald-400 text-[13.5px] font-medium">
+                                <div className="w-4 h-4 rounded-full bg-emerald-400/20 flex items-center justify-center">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                </div>
+                                You are on the list — thanks!
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full sm:w-auto">
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={e => setEmail(e.target.value)}
+                                    placeholder="your@email.com"
+                                    required
+                                    className="flex-1 sm:w-64 h-9 px-3.5 rounded-lg text-[13.5px] text-[rgb(var(--aegis-text-primary))] placeholder:text-[rgb(var(--aegis-text-muted))] bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] focus:outline-none focus:border-violet-500/60 transition-colors"
+                                />
+                                <button
+                                    type="submit"
+                                    className="h-9 px-4 rounded-lg text-[13px] font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors flex items-center gap-1.5 shrink-0"
+                                >
+                                    <Send className="w-3.5 h-3.5" />
+                                    Subscribe
+                                </button>
+                            </form>
+                        )}
                     </div>
                 </div>
-                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t pt-8 text-center md:flex-row">
-                    <p className="text-sm text-muted-foreground">
-                        © 2026 AegisTrace. All rights reserved.
+
+                {/* ── Bottom bar ── */}
+                <div className="py-6 border-t border-[rgb(var(--aegis-bg-border))] flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p className="text-[12px] text-[rgb(var(--aegis-text-muted))]">
+                        © 2026 AegisTrace. All rights reserved. Built for AI engineers.
                     </p>
-                    <nav className="flex gap-4 text-sm">
-                        <a href="/privacy" className="transition-colors hover:text-primary">Privacy Policy</a>
-                        <a href="/terms" className="transition-colors hover:text-primary">Terms of Service</a>
-                        <a href="https://github.com/sad-bilota/aegistrace" className="transition-colors hover:text-primary" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    </nav>
+                    <div className="flex items-center gap-4">
+                        <Link href="/privacy" className="text-[12px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors">
+                            Privacy
+                        </Link>
+                        <Link href="/terms" className="text-[12px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors">
+                            Terms
+                        </Link>
+                        <a
+                            href="https://github.com/sad-bilota/aegistrace"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 text-[12px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors"
+                        >
+                            <Github className="w-3 h-3" />
+                            Open Source
+                        </a>
+                    </div>
                 </div>
+
             </div>
         </footer>
     )
 }
-
-export { Footerdemo }

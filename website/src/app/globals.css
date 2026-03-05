@@ -1,7 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
 
+/* ── shadcn/ui base variables ── */
 :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -23,6 +24,7 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 221.2 83.2% 53.3%;
     --radius: 0.5rem;
+    --button-ripple-color: oklch(0.145 0 0 / 0.3);
 }
 
 .dark {
@@ -45,8 +47,72 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 224.3 76.3% 48%;
+    --button-ripple-color: oklch(0.985 0 0 / 0.5);
 }
 
+/* ── Aegis Design System Variables ── */
+@layer base {
+    :root {
+        --aegis-bg-primary: 250 250 250;
+        --aegis-bg-secondary: 244 244 248;
+        --aegis-bg-card: 255 255 255;
+        --aegis-bg-border: 226 226 234;
+        --aegis-text-primary: 15 15 20;
+        --aegis-text-muted: 100 100 115;
+        --aegis-accent: 109 40 217;
+        --aegis-accent-glow: 139 92 246;
+    }
+
+    .dark {
+        --aegis-bg-primary: 8 8 15;
+        --aegis-bg-secondary: 13 13 22;
+        --aegis-bg-card: 18 18 28;
+        --aegis-bg-border: 30 30 48;
+        --aegis-text-primary: 240 240 250;
+        --aegis-text-muted: 140 140 165;
+        --aegis-accent: 139 92 246;
+        --aegis-accent-glow: 167 139 250;
+    }
+}
+
+@layer utilities {
+
+    /* Apply to every page's outermost <main> — guarantees consistent background */
+    .aegis-page-bg {
+        background-color: rgb(var(--aegis-bg-primary));
+        color: rgb(var(--aegis-text-primary));
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .aegis-section-alt {
+        background-color: rgb(var(--aegis-bg-secondary));
+    }
+
+    .aegis-card-bg {
+        background-color: rgb(var(--aegis-bg-card));
+        border: 1px solid rgb(var(--aegis-bg-border));
+        border-radius: 0.75rem;
+    }
+
+    /* Hero with a subtle violet glow — same base bg underneath */
+    .aegis-hero-bg {
+        background:
+            radial-gradient(ellipse 80% 50% at 50% -20%,
+                rgba(139, 92, 246, 0.08) 0%,
+                transparent 70%),
+            rgb(var(--aegis-bg-primary));
+    }
+
+    .aegis-accent-text {
+        color: rgb(var(--aegis-accent));
+    }
+
+    .aegis-muted-text {
+        color: rgb(var(--aegis-text-muted));
+    }
+}
+
+/* ── Global reset ── */
 * {
     margin: 0;
     padding: 0;
@@ -60,8 +126,6 @@ html {
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: hsl(var(--background));
-    color: hsl(var(--foreground));
     -webkit-font-smoothing: antialiased;
 }
 
@@ -71,5 +135,26 @@ pre {
 }
 
 ::selection {
-    background: rgba(99, 102, 241, 0.3);
+    background: rgba(139, 92, 246, 0.3);
+}
+
+/* ── Meteor animation ── */
+@keyframes meteor {
+    0% {
+        transform: rotate(215deg) translateX(0);
+        opacity: 1;
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: rotate(215deg) translateX(-500px);
+        opacity: 0;
+    }
+}
+
+.animate-meteor-effect {
+    animation: meteor 5s linear infinite;
 }

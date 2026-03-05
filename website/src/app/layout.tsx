@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AegisTextStyles, MouseGradient, ClickRipples, WordAnimator } from "@/components/ui/text-styles"
+import { Navbar } from "@/components/ui/navbar"
 import { Footerdemo } from "@/components/ui/footer-section"
 
 export const metadata: Metadata = {
@@ -24,11 +24,8 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" className="dark">
-            <body>
-                <AegisTextStyles />
-                <WordAnimator />
-                <MouseGradient />
-                <ClickRipples />
+            <body className="aegis-page-bg antialiased">
+                <Navbar />
                 {children}
                 <Footerdemo />
             </body>

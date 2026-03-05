@@ -1,86 +1,65 @@
 "use client"
-import { PricingContainer } from "@/components/ui/pricing-container"
-import { BackgroundGrid } from "@/components/ui/text-styles"
+import { AegisPricingPage, PricingCardProps } from "@/components/ui/aegis-pricing"
 
-interface PricingPlan {
-    name: string;
-    monthlyPrice: number;
-    yearlyPrice: number;
-    features: string[];
-    isPopular?: boolean;
-    accent: string;
-    rotation?: number;
-}
-
-const AEGISTRACE_PLANS: PricingPlan[] = [
+const PLANS: PricingCardProps[] = [
     {
-        name: "Free",
-        monthlyPrice: 0,
-        yearlyPrice: 0,
+        planName: "Free",
+        description: "Start monitoring your agents with zero commitment.",
+        price: "0",
         features: [
-            "Up to 1,000 traces/month",
+            "Up to 1,000 traces / month",
             "7-day trace history",
             "Basic anomaly scoring",
             "LangChain integration",
-            "Community support"
+            "Community support",
         ],
+        buttonText: "Get Started Free",
+        buttonVariant: "secondary",
         isPopular: false,
-        accent: "bg-slate-600",
-        rotation: -2
     },
     {
-        name: "Pro",
-        monthlyPrice: 49,
-        yearlyPrice: 490,
+        planName: "Pro",
+        description: "Everything you need for production AI agents.",
+        price: "49",
         features: [
             "Unlimited traces",
             "90-day history",
             "Full anomaly detection",
-            "Agent kill switch",
+            "One-click kill switch",
             "Compliance PDF reports",
-            "Email alerts",
-            "3 agents monitored"
+            "Email & Slack alerts",
+            "Up to 10 agents",
         ],
+        buttonText: "Start Pro Trial",
+        buttonVariant: "primary",
         isPopular: true,
-        accent: "bg-violet-600",
-        rotation: 1
     },
     {
-        name: "Business",
-        monthlyPrice: 299,
-        yearlyPrice: 2990,
+        planName: "Business",
+        description: "For teams running AI at scale.",
+        price: "299",
         features: [
             "Everything in Pro",
             "Unlimited agents",
             "365-day history",
             "Custom thresholds",
-            "Slack webhooks",
             "SOC2 + GDPR templates",
-            "Priority support"
+            "Dedicated support",
+            "SLA guarantee",
         ],
+        buttonText: "Contact Sales",
+        buttonVariant: "primary",
         isPopular: false,
-        accent: "bg-indigo-700",
-        rotation: 2
-    }
-];
+    },
+]
 
 export default function PricingPage() {
     return (
-        <main className="min-h-screen py-20 px-4 bg-gradient-to-br from-slate-900 via-black to-slate-800 relative overflow-hidden">
-            <BackgroundGrid />
-            <div className="relative z-10">
-                <div className="text-center mb-8">
-                    <p className="aegis-mono-label mb-3">
-                        <span className="word-animate" data-delay="0">Choose</span>
-                        <span className="word-animate" data-delay="200">your</span>
-                        <span className="word-animate" data-delay="400">plan</span>
-                    </p>
-                </div>
-                <PricingContainer
-                    title="Simple, Transparent Pricing"
-                    plans={AEGISTRACE_PLANS}
-                />
-            </div>
-        </main>
+        <AegisPricingPage
+            title={<>Simple, <span className="text-cyan-400">Transparent</span> Pricing</>}
+            subtitle="Start free. Scale when you need to. No credit card required."
+            plans={PLANS}
+            showAnimatedBackground={true}
+        />
     )
 }
