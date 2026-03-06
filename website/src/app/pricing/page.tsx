@@ -1,7 +1,7 @@
 "use client"
 import { AegisPricingPage, PricingCardProps } from "@/components/ui/aegis-pricing"
 
-const PLANS: PricingCardProps[] = [
+const PLANS: (PricingCardProps & { checkoutPlan?: string })[] = [
     {
         planName: "Free",
         description: "Start monitoring your agents with zero commitment.",
@@ -33,6 +33,7 @@ const PLANS: PricingCardProps[] = [
         buttonText: "Start Pro Trial",
         buttonVariant: "primary",
         isPopular: true,
+        checkoutPlan: "pro",
     },
     {
         planName: "Business",
@@ -50,8 +51,29 @@ const PLANS: PricingCardProps[] = [
         buttonText: "Contact Sales",
         buttonVariant: "primary",
         isPopular: false,
+        checkoutPlan: "business",
     },
 ]
+
+async function handleCheckout(plan: string) {
+    try {
+        const res = await fetch("/api/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ plan }),
+        })
+        const data = await res.json()
+        if (data.url) {
+            window.location.href = data.url
+        } else {
+            console.error("Checkout error:", data.error)
+            alert("Checkout is not available yet. Please try again later.")
+        }
+    } catch (err) {
+        console.error("Checkout error:", err)
+        alert("Checkout is not available yet. Please try again later.")
+    }
+}
 
 export default function PricingPage() {
     return (
