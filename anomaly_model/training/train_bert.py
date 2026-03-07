@@ -2,13 +2,38 @@ import json
 import os
 import torch
 import numpy as np
+import time
+import subprocess
 
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, Trainer, TrainingArguments
+from transformers import AutoTokenizer, AutoModelForSequenceClassification, Trainer, TrainingArguments, TrainerCallback
 from datasets import Dataset, DatasetDict
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
 from features import trace_to_text
+
+class GPUMonitorCallback(TrainerCallback):
+    """Checks GPU temp between training steps. Pauses if too hot."""
+    def on_epoch_end(self, args, state, control, **kwargs):
+        try:
+            result = subprocess.run(
+                ["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader"],
+                capture_output=True, text=True
+            )
+            temp = int(result.stdout.strip())
+            print(f"\n🌡️ GPU Temperature: {temp}°C")
+            
+            if temp > 75:
+                print("⚠️ GPU too hot! Cooling down for 60 seconds...")
+                time.sleep(60)
+            elif temp > 70:
+                print("⚠️ GPU warm. Cooling down for 30 seconds...")
+                time.sleep(30)
+            else:
+                print("✅ GPU temperature OK")
+                time.sleep(10)
+        except Exception:
+            time.sleep(10)
 
 def compute_metrics(pred):
     labels = pred.label_ids
@@ -61,8 +86,8 @@ def main():
     print("Loading model for sequence classification...")
     model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
 
-    # Configuration mapped for RTX 5060 Ti 16GB
-    batch_size = 16
+    # Configuration mapped for safe RTX 5060 Ti usage (halved batch, grad acc 2)
+    batch_size = 8
     epochs = 5
     learning_rate = 2e-5
 
@@ -70,7 +95,9 @@ def main():
         output_dir=os.path.join(os.path.dirname(__file__), '..', 'checkpoints'),
         learning_rate=learning_rate,
         per_device_train_batch_size=batch_size,
-        per_device_eval_batch_size=32,
+        per_device_eval_batch_size=16,
+        gradient_accumulation_steps=2,
+        dataloader_num_workers=2,
         num_train_epochs=epochs,
         weight_decay=0.01,
         eval_strategy="epoch",
@@ -90,7 +117,8 @@ def main():
         train_dataset=tokenized_datasets['train'],
         eval_dataset=tokenized_datasets['validation'],
         processing_class=tokenizer,
-        compute_metrics=compute_metrics
+        compute_metrics=compute_metrics,
+        callbacks=[GPUMonitorCallback()]
     )
 
     print("Starting DistilBERT fine-tuning...")
