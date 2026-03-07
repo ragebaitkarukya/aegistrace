@@ -9,7 +9,10 @@ In V2+ this will be replaced/augmented by the ML model.
 import json
 import re
 from typing import Dict, Any, List, Tuple
+import os
 
+# Global ML Scorer cache definition
+_ml_scorer = None
 
 # ── Suspicious patterns ──────────────────────────────────────────
 
@@ -59,16 +62,35 @@ EXTERNAL_NETWORK_PATTERNS = [
 ]
 
 
-def score_trace(trace_data: Dict[str, Any]) -> Tuple[float, List[str]]:
+def score_trace(trace_data: Dict[str, Any], skip_ml: bool = False) -> Tuple[float, List[str]]:
     """
     Score a trace for anomalous behavior.
 
     Args:
         trace_data: Dict representation of a TraceLog.
+        skip_ml: Forces the rule-based detection branch.
 
     Returns:
         Tuple of (anomaly_score: float 0.0–1.0, reasons: list of strings)
     """
+    global _ml_scorer
+    
+    # Try using the new ML scoring wrapper primarily:
+    if not skip_ml:
+        try:
+            from .ml_scorer import MLAnomalyScorer
+            export_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'anomaly_model', 'exported'))
+            onnx_path = os.path.join(export_dir, 'anomaly_model_int8.onnx')
+            if not os.path.exists(onnx_path):
+                onnx_path = os.path.join(export_dir, 'anomaly_model.onnx')
+                
+            if os.path.exists(onnx_path):
+                if _ml_scorer is None:
+                    _ml_scorer = MLAnomalyScorer(onnx_path, export_dir)
+                return _ml_scorer.score(trace_data)
+        except Exception as e:
+            print(f"ML Scoring skipped/failed, falling back to rule-based heuristics: {e}")
+
     score = 0.0
     reasons: List[str] = []
 

@@ -1,0 +1,11 @@
+# Python
+.venv/
+__pycache__/
+
+# ML Outputs
+checkpoints/
+logs/
+data/
+
+# OS
+.DS_Store
