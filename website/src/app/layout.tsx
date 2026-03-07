@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     openGraph: {
         type: "website",
         locale: "en_US",
-        url: "https://aegistrace.dev",
+        url: "https://aegistrace.xyz",
         siteName: "AegisTrace",
         title: "AegisTrace — Know What Your AI Agent Did",
         description:

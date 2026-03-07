@@ -31,9 +31,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://aegistrace.dev"
+Homepage = "https://aegistrace.xyz"
 Repository = "https://github.com/aegistrace/aegistrace"
-Documentation = "https://docs.aegistrace.dev"
+Documentation = "https://docs.aegistrace.xyz"
 "Bug Tracker" = "https://github.com/aegistrace/aegistrace/issues"
 
 [tool.hatch.build.targets.sdist]
