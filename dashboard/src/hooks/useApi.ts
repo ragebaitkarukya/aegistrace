@@ -2,7 +2,9 @@ import axios from "axios";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import type { Trace, Agent, AgentSummary, Alert } from "../types";
 
-const api = axios.create({ baseURL: "http://localhost:8000" });
+const api = axios.create({
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+});
 
 /* ── Traces ─────────────────────────────────────────────────────── */
 

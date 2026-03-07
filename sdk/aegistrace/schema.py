@@ -3,7 +3,7 @@ Data schemas for AegisTrace trace objects.
 Pydantic v2 models — these define the exact shape of every trace.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 from typing import Optional, List, Any, Dict
 from datetime import datetime
 import uuid
@@ -29,9 +29,10 @@ class ActionLog(BaseModel):
     success: bool = True
     duration_ms: Optional[int] = None
 
-    model_config = {
-        "json_encoders": {datetime: lambda v: v.isoformat()}
-    }
+    @field_serializer("timestamp")
+    @classmethod
+    def serialize_dt(cls, v: datetime) -> str:
+        return v.isoformat()
 
 
 class TraceLog(BaseModel):
@@ -81,6 +82,7 @@ class TraceLog(BaseModel):
     final_output: Optional[Any] = None
     error: Optional[str] = None
 
-    model_config = {
-        "json_encoders": {datetime: lambda v: v.isoformat()}
-    }
+    @field_serializer("timestamp", "killed_at")
+    @classmethod
+    def serialize_dt(cls, v: Optional[datetime]) -> Optional[str]:
+        return v.isoformat() if v else None

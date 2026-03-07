@@ -2,6 +2,7 @@
 AegisTrace Engine — FastAPI Application Entry Point.
 """
 
+from contextlib import asynccontextmanager
 from datetime import datetime
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -14,6 +15,22 @@ from app.db.database import create_tables, engine as db_engine, SessionLocal
 from app.api import traces, agents, alerts, reports
 from app.services.websocket_manager import manager
 
+
+# ── Lifespan ─────────────────────────────────────────────────────
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialize database on startup."""
+    create_tables()
+    print("=" * 50)
+    print("  AegisTrace Engine v0.1.0")
+    print(f"  Database: {settings.database_url}")
+    print(f"  Kill threshold: {settings.kill_threshold}")
+    print(f"  Dashboard CORS: {settings.dashboard_origin}")
+    print("=" * 50)
+    yield
+
+
 # ── Create FastAPI app ────────────────────────────────────────────
 
 app = FastAPI(
@@ -21,6 +38,7 @@ app = FastAPI(
     description="Local AI Agent Observability & Audit Engine. "
     "Zero cloud. Zero telemetry.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # ── CORS — allow dashboard access ────────────────────────────────
@@ -44,24 +62,6 @@ app.include_router(traces.router, tags=["traces"])
 app.include_router(agents.router, tags=["agents"])
 app.include_router(alerts.router, tags=["alerts"])
 app.include_router(reports.router, tags=["reports"])
-
-
-# ── Startup event ────────────────────────────────────────────────
-
-
-@app.on_event("startup")
-def on_startup():
-    """Initialize database tables on startup."""
-    create_tables()
-    print("=" * 50)
-    print("  AegisTrace Engine v0.1.0")
-    print(f"  Database: {settings.database_url}")
-    print(f"  Kill threshold: {settings.kill_threshold}")
-    print(f"  Dashboard CORS: {settings.dashboard_origin}")
-    print("=" * 50)
-
-
-# ── Health check ─────────────────────────────────────────────────
 
 
 @app.get("/health", tags=["system"])
