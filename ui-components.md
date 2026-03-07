@@ -1,788 +1,483 @@
-# AegisTrace Website — UI Components Integration Guide
-**File:** ui-components.md  
-**Purpose:** Paste these prompts one at a time into any AI (Claude, Cursor, Copilot) to build the complete AegisTrace marketing website.  
-**Order:** Step 0 → Nav → Background → Pricing → Cards → Footer  
-**Project:** `/website` folder (Next.js 14 + TypeScript + Tailwind)
+You are given a task to integrate an existing React component in the codebase
 
----
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
 
-## Before You Start — One-Time Setup
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
 
-Run this once inside your `/website` folder before touching anything else:
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+simple-header.tsx
+import React from 'react'; 
+import { Grid2x2PlusIcon } from 'lucide-react';
+import { Sheet, SheetContent, SheetFooter } from '@/components/ui/sheet';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { MenuToggle } from '@/components/ui/menu-toggle';
 
-```bash
-# Install ALL dependencies needed by every component in this file
-npm install framer-motion @radix-ui/react-slot @radix-ui/react-label \
-  @radix-ui/react-switch @radix-ui/react-tooltip \
-  class-variance-authority lucide-react clsx tailwind-merge
+export function SimpleHeader() {
+	const [open, setOpen] = React.useState(false);
 
-# Initialize shadcn (if not already done)
-npx shadcn-ui@latest init
+	const links = [
+		{
+			label: 'Features',
+			href: '#',
+		},
+		{
+			label: 'Pricing',
+			href: '#',
+		},
+		{
+			label: 'About',
+			href: '#',
+		},
+	];
+
+	return (
+		<header className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-1/4 z-50 w-full border-b backdrop-blur-lg">
+			<nav className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between px-4">
+				<div className="flex items-center gap-2">
+					<Grid2x2PlusIcon className="size-6" />
+					<p className="font-mono text-lg font-bold">Asme</p>
+				</div>
+				<div className="hidden items-center gap-2 lg:flex">
+					{links.map((link) => (
+						<a
+							className={buttonVariants({ variant: 'ghost' })}
+							href={link.href}
+						>
+							{link.label}
+						</a>
+					))}
+					<Button variant="outline">Sign In</Button>
+					<Button>Get Started</Button>
+				</div>
+				<Sheet open={open} onOpenChange={setOpen}>
+					<Button size="icon" variant="outline" className="lg:hidden">
+						<MenuToggle
+							strokeWidth={2.5}
+							open={open}
+							onOpenChange={setOpen}
+							className="size-6"
+						/>
+					</Button>
+					<SheetContent
+						className="bg-background/95 supports-[backdrop-filter]:bg-background/80 gap-0 backdrop-blur-lg"
+						showClose={false}
+						side="left"
+					>
+						<div className="grid gap-y-2 overflow-y-auto px-4 pt-12 pb-5">
+							{links.map((link) => (
+								<a
+									className={buttonVariants({
+										variant: 'ghost',
+										className: 'justify-start',
+									})}
+									href={link.href}
+								>
+									{link.label}
+								</a>
+							))}
+						</div>
+						<SheetFooter>
+							<Button variant="outline">Sign In</Button>
+							<Button>Get Started</Button>
+						</SheetFooter>
+					</SheetContent>
+				</Sheet>
+			</nav>
+		</header>
+	);
+}
+
+
+demo.tsx
+import { SimpleHeader } from "@/components/ui/simple-header";
+
+export default function DemoOne() {
+  return (
+		<div className="relative min-h-screen w-full">
+			<SimpleHeader />
+		</div>
+	);
+}
+
 ```
 
-When shadcn asks:
-- TypeScript: **Yes**
-- Style: **Default**
-- Base color: **Slate**
-- CSS variables: **Yes**
-- Components location: **@/components/ui**
-- globals.css path: **app/globals.css**
+Copy-paste these files for dependencies:
+```tsx
+sshahaider/sheet
+'use client';
 
----
+import * as React from 'react';
+import * as SheetPrimitive from '@radix-ui/react-dialog';
+import { XIcon } from 'lucide-react';
 
-## STEP 0 — Site Structure, Pages, Background & Footer Architecture
-*Do this FIRST. Every other component depends on this foundation.*
+import { cn } from '@/lib/utils';
 
-### What This Does
-- Creates a **separate dedicated page** for every section (Features, Pricing, Docs, Waitlist, etc.) so each has its own URL — nothing is crammed into one scrolling homepage
-- Installs a **shared CSS variable system** so the background colour of every page is pixel-identical in both dark and light mode
-- Wires everything into `layout.tsx` as the single source of truth
+function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
+	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+}
 
----
+function SheetTrigger({
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
+	return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
+}
 
-### Prompt — Paste This Into Your AI
+function SheetClose({
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Close>) {
+	return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
+}
+
+function SheetPortal({
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
+	return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
+}
+
+function SheetOverlay({
+	className,
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+	return (
+		<SheetPrimitive.Overlay
+			data-slot="sheet-overlay"
+			className={cn(
+				'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50 backdrop-blur',
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+function SheetContent({
+	className,
+	children,
+	side = 'right',
+	showClose = true,
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Content> & {
+	side?: 'top' | 'right' | 'bottom' | 'left';
+	showClose?: boolean;
+}) {
+	return (
+		<SheetPortal>
+			<SheetOverlay />
+			<SheetPrimitive.Content
+				data-slot="sheet-content"
+				className={cn(
+					'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
+					side === 'right' &&
+						'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
+					side === 'left' &&
+						'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
+					side === 'top' &&
+						'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
+					side === 'bottom' &&
+						'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t',
+					className,
+				)}
+				{...props}
+			>
+				{children}
+				{showClose && (
+					<SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-5 right-5 rounded-full transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+					<XIcon className="size-4" />
+					<span className="sr-only">Close</span>
+				</SheetPrimitive.Close>
+				)}
+			</SheetPrimitive.Content>
+		</SheetPortal>
+	);
+}
+
+function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
+	return (
+		<div
+			data-slot="sheet-header"
+			className={cn('flex bg-muted/30 border-b flex-col gap-1 p-4', className)}
+			{...props}
+		/>
+	);
+}
+
+function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
+	return (
+		<div
+			data-slot="sheet-footer"
+			className={cn('mt-auto flex flex-col gap-2 p-4 bg-muted/30 border-t', className)}
+			{...props}
+		/>
+	);
+}
+
+function SheetTitle({
+	className,
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Title>) {
+	return (
+		<SheetPrimitive.Title
+			data-slot="sheet-title"
+			className={cn('text-foreground font-semibold', className)}
+			{...props}
+		/>
+	);
+}
+
+function SheetDescription({
+	className,
+	...props
+}: React.ComponentProps<typeof SheetPrimitive.Description>) {
+	return (
+		<SheetPrimitive.Description
+			data-slot="sheet-description"
+			className={cn('text-muted-foreground text-sm', className)}
+			{...props}
+		/>
+	);
+}
+
+export {
+	Sheet,
+	SheetTrigger,
+	SheetClose,
+	SheetContent,
+	SheetHeader,
+	SheetFooter,
+	SheetTitle,
+	SheetDescription,
+};
 
 ```
-I am building a Next.js 14 marketing website for AegisTrace — a local AI agent 
-observability tool. App Router, TypeScript, Tailwind CSS, shadcn/ui with slate 
-base color and darkMode: "class".
+```tsx
+shadcn/button
+import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
 
-Do the following steps exactly:
+import { cn } from "@/lib/utils"
 
-─────────────────────────────────────────────
-PART A — Create All Separate Pages
-─────────────────────────────────────────────
+const buttonVariants = cva(
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+)
 
-IMPORTANT RULE: Every major section of this website must be its own separate 
-page with its own URL. Do NOT build everything into a single scrolling homepage.
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+}
 
-Create these page files if they do not already exist:
-
-  website/app/page.tsx              → Homepage (hero only, links to other pages)
-  website/app/features/page.tsx     → Dedicated Features page
-  website/app/pricing/page.tsx      → Dedicated Pricing page
-  website/app/docs/page.tsx         → Documentation / Quick Start page
-  website/app/waitlist/page.tsx     → Waitlist signup page
-  website/app/changelog/page.tsx    → Changelog page
-  website/app/privacy/page.tsx      → Privacy policy page
-  website/app/terms/page.tsx        → Terms of service page
-
-Each placeholder page should use this exact pattern 
-(adjust the page name and title for each):
-
-  export default function FeaturesPage() {
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button"
     return (
-      <main className="min-h-screen aegis-page-bg">
-        <div className="container mx-auto px-6 py-32 text-center">
-          <h1 className="text-4xl font-light text-[rgb(var(--aegis-text-primary))]">
-            Features
-          </h1>
-          <p className="mt-4 text-[rgb(var(--aegis-text-muted))]">
-            Coming soon.
-          </p>
-        </div>
-      </main>
+      <Comp
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+      />
+    )
+  },
+)
+Button.displayName = "Button"
+
+export { Button, buttonVariants }
+
+```
+```tsx
+shadcn/input
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+
+export interface InputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, ...props }, ref) => {
+    return (
+      <input
+        type={type}
+        className={cn(
+          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          className
+        )}
+        ref={ref}
+        {...props}
+      />
     )
   }
+)
+Input.displayName = "Input"
 
-
-─────────────────────────────────────────────
-PART B — Consistent Background System (globals.css)
-─────────────────────────────────────────────
-
-Open website/app/globals.css. ADD the following CSS beneath any existing 
-content. Do NOT remove anything already there.
-
-@layer base {
-  :root {
-    --aegis-bg-primary:    250 250 250;
-    --aegis-bg-secondary:  244 244 248;
-    --aegis-bg-card:       255 255 255;
-    --aegis-bg-border:     226 226 234;
-    --aegis-text-primary:  15  15  20;
-    --aegis-text-muted:    100 100 115;
-    --aegis-accent:        109 40  217;
-    --aegis-accent-glow:   139 92  246;
-  }
-
-  .dark {
-    --aegis-bg-primary:    8   8   15;
-    --aegis-bg-secondary:  13  13  22;
-    --aegis-bg-card:       18  18  28;
-    --aegis-bg-border:     30  30  48;
-    --aegis-text-primary:  240 240 250;
-    --aegis-text-muted:    140 140 165;
-    --aegis-accent:        139 92  246;
-    --aegis-accent-glow:   167 139 250;
-  }
-}
-
-@layer utilities {
-  /* Apply to every page's outermost <main> — guarantees consistent background */
-  .aegis-page-bg {
-    background-color: rgb(var(--aegis-bg-primary));
-    color: rgb(var(--aegis-text-primary));
-    transition: background-color 0.3s ease, color 0.3s ease;
-  }
-
-  .aegis-section-alt {
-    background-color: rgb(var(--aegis-bg-secondary));
-  }
-
-  .aegis-card-bg {
-    background-color: rgb(var(--aegis-bg-card));
-    border: 1px solid rgb(var(--aegis-bg-border));
-    border-radius: 0.75rem;
-  }
-
-  /* Hero with a subtle violet glow — same base bg underneath */
-  .aegis-hero-bg {
-    background:
-      radial-gradient(
-        ellipse 80% 50% at 50% -20%,
-        rgba(139, 92, 246, 0.08) 0%,
-        transparent 70%
-      ),
-      rgb(var(--aegis-bg-primary));
-  }
-
-  .aegis-accent-text { color: rgb(var(--aegis-accent)); }
-  .aegis-muted-text  { color: rgb(var(--aegis-text-muted)); }
-}
-
-
-─────────────────────────────────────────────
-PART C — Wire layout.tsx
-─────────────────────────────────────────────
-
-Open website/app/layout.tsx and make these changes:
-- In tailwind.config.ts, add darkMode: "class" if not already there
-- Set: <html lang="en" className="dark">
-- Set: <body className="aegis-page-bg antialiased">
-- The Navbar and Footer will be added in later steps
-
-
-─────────────────────────────────────────────
-PART D — Fix Any Existing Pages
-─────────────────────────────────────────────
-
-For every existing page file, replace any hardcoded bg classes 
-(bg-white, bg-black, bg-slate-900, bg-neutral-950, bg-background)
-on the outermost <div> or <main> with the class "aegis-page-bg".
-
-Verify: navigate to /, /features, /pricing, /docs —
-all pages should have identical background colour.
-```
-
----
-
-### After Running — Verify
-- [ ] All 8 page files exist under `/app/`
-- [ ] `globals.css` has all `--aegis-bg-*` CSS variables under `@layer base`
-- [ ] `tailwind.config.ts` has `darkMode: "class"`
-- [ ] Site starts in dark mode (`<html className="dark">`)
-- [ ] Every page has identical dark background
-
----
----
-
-## COMPONENT 1 — Navigation Menu
-
-### What This Does
-Sticky, scroll-aware navigation bar that is fully transparent at the top of the page and gains a frosted-glass background on scroll. Includes the AegisTrace shield logo, desktop nav links with active-page highlighting, Sign In + Get Early Access buttons, and a fully animated hamburger mobile menu that slides in via React Portal. The hamburger icon morphs to an X on toggle.
-
-### Where It Goes
-`website/app/layout.tsx` — added once, appears on every single page automatically.
-
----
-
-### Prompt — Paste This Into Your AI
+export { Input }
 
 ```
-I am building a Next.js 14 website for AegisTrace. TypeScript, Tailwind CSS, 
-shadcn/ui, App Router. Components in /components/ui. cn() at @/lib/utils.
-@radix-ui/react-slot and class-variance-authority are installed.
-The aegis CSS variable system from globals.css is in place.
+```tsx
+shadcn/label
+"use client"
 
-Do the following steps exactly:
+import * as React from "react"
+import * as LabelPrimitive from "@radix-ui/react-label"
+import { cva, type VariantProps } from "class-variance-authority"
 
-─────────────────────────────────────────────
-STEP 1: Create /components/ui/use-scroll.tsx
-─────────────────────────────────────────────
+import { cn } from "@/lib/utils"
 
-'use client';
-import React from 'react';
+const labelVariants = cva(
+  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+)
 
-export function useScroll(threshold: number) {
-  const [scrolled, setScrolled] = React.useState(false);
+const Label = React.forwardRef<
+  React.ElementRef<typeof LabelPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
+    VariantProps<typeof labelVariants>
+>(({ className, ...props }, ref) => (
+  <LabelPrimitive.Root
+    ref={ref}
+    className={cn(labelVariants(), className)}
+    {...props}
+  />
+))
+Label.displayName = LabelPrimitive.Root.displayName
 
-  const onScroll = React.useCallback(() => {
-    setScrolled(window.scrollY > threshold);
-  }, [threshold]);
+export { Label }
 
-  React.useEffect(() => {
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [onScroll]);
-
-  React.useEffect(() => {
-    onScroll();
-  }, [onScroll]);
-
-  return scrolled;
-}
-
-
-─────────────────────────────────────────────
-STEP 2: Create /components/ui/menu-toggle-icon.tsx
-─────────────────────────────────────────────
-
+```
+```tsx
+sshahaider/menu-toggle
 'use client';
 import React from 'react';
 import { cn } from '@/lib/utils';
 
 type MenuToggleProps = React.ComponentProps<'svg'> & {
-  open: boolean;
-  duration?: number;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
 };
 
-export function MenuToggleIcon({
-  open,
-  className,
-  fill = 'none',
-  stroke = 'currentColor',
-  strokeWidth = 2.5,
-  strokeLinecap = 'round',
-  strokeLinejoin = 'round',
-  duration = 500,
-  ...props
+export function MenuToggle({
+	open,
+	onOpenChange,
+	className,
+	fill = 'none',
+	stroke = 'currentColor',
+	strokeWidth = 2,
+	strokeLinecap = 'round',
+	strokeLinejoin = 'round',
+	...props
 }: MenuToggleProps) {
-  return (
-    <svg
-      strokeWidth={strokeWidth}
-      fill={fill}
-      stroke={stroke}
-      viewBox="0 0 32 32"
-      strokeLinecap={strokeLinecap}
-      strokeLinejoin={strokeLinejoin}
-      className={cn(
-        'transition-transform ease-in-out',
-        open && '-rotate-45',
-        className,
-      )}
-      style={{ transitionDuration: `${duration}ms` }}
-      {...props}
-    >
-      <path
-        className={cn(
-          'transition-all ease-in-out',
-          open
-            ? '[stroke-dasharray:20_300] [stroke-dashoffset:-32.42px]'
-            : '[stroke-dasharray:12_63]',
-        )}
-        style={{ transitionDuration: `${duration}ms` }}
-        d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
-      />
-      <path d="M7 16 27 16" />
-    </svg>
-  );
+	return (
+		<label className="flex cursor-pointer items-center justify-center">
+			<input className="hidden" type="checkbox" onChange={() => onOpenChange(!open)} checked={open} />
+			<svg
+				strokeWidth={strokeWidth}
+				fill={fill}
+				stroke={stroke}
+				viewBox="0 0 32 32"
+				strokeLinecap={strokeLinecap}
+				strokeLinejoin={strokeLinejoin}
+				className={cn('size-4 transition-transform duration-600 ease-out', open && '-rotate-45', className)}
+				{...props}
+			>
+				<path
+					className={cn(
+						'transition-all duration-600 ease-out',
+						open ? '[stroke-dasharray:20_300] [stroke-dashoffset:-32.42px]' : '[stroke-dasharray:12_63]',
+					)}
+					d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+				/>
+				<path d="M7 16 27 16" />
+			</svg>
+		</label>
+	);
 }
 
-
-─────────────────────────────────────────────
-STEP 3: Create /components/ui/navbar.tsx
-─────────────────────────────────────────────
-
-'use client';
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { MenuToggleIcon } from '@/components/ui/menu-toggle-icon';
-import { useScroll } from '@/components/ui/use-scroll';
-import { createPortal } from 'react-dom';
-import { Shield } from 'lucide-react';
-
-const NAV_LINKS = [
-  { label: 'Features',  href: '/features'  },
-  { label: 'Pricing',   href: '/pricing'   },
-  { label: 'Docs',      href: '/docs'      },
-  { label: 'Changelog', href: '/changelog' },
-];
-
-export function Navbar() {
-  const [open, setOpen] = React.useState(false);
-  const scrolled = useScroll(10);
-  const pathname = usePathname();
-
-  React.useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [open]);
-
-  React.useEffect(() => { setOpen(false); }, [pathname]);
-
-  return (
-    <header
-      className={cn(
-        'sticky top-0 z-50 w-full border-b border-transparent transition-all duration-300',
-        scrolled && [
-          'bg-[rgb(var(--aegis-bg-primary))]/95',
-          'supports-[backdrop-filter]:bg-[rgb(var(--aegis-bg-primary))]/50',
-          'border-[rgb(var(--aegis-bg-border))]',
-          'backdrop-blur-lg',
-          'shadow-[0_1px_20px_rgba(0,0,0,0.12)]',
-        ]
-      )}
-    >
-      <nav className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-
-        {/* Logo */}
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 rounded-md p-2 hover:bg-[rgb(var(--aegis-bg-card))] transition-colors"
-        >
-          <div className="w-6 h-6 rounded-md bg-violet-600 flex items-center justify-center shadow-md shadow-violet-600/30">
-            <Shield className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
-          </div>
-          <span className="font-semibold text-[14px] tracking-tight text-[rgb(var(--aegis-text-primary))]">
-            Aegis<span className="text-violet-500">Trace</span>
-          </span>
-        </Link>
-
-        {/* Desktop links */}
-        <div className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className={cn(
-                buttonVariants({ variant: 'ghost' }),
-                'text-[13.5px]',
-                pathname === link.href
-                  ? 'text-violet-500 bg-violet-500/10'
-                  : 'text-[rgb(var(--aegis-text-muted))]'
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="w-px h-5 bg-[rgb(var(--aegis-bg-border))] mx-1" />
-          <Button variant="outline" className="text-[13.5px] h-8 px-3">Sign In</Button>
-          <Link
-            href="/waitlist"
-            className="inline-flex items-center justify-center h-8 px-3.5 rounded-md text-[13.5px] font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-md shadow-violet-600/25 transition-all duration-200 hover:-translate-y-px"
-          >
-            Get Early Access
-          </Link>
-        </div>
-
-        {/* Mobile hamburger */}
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={() => setOpen(!open)}
-          className="md:hidden h-8 w-8"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label="Toggle menu"
-        >
-          <MenuToggleIcon open={open} className="size-4" duration={300} />
-        </Button>
-      </nav>
-
-      <MobileMenu open={open} className="flex flex-col justify-between gap-2">
-        <div className="grid gap-y-1">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className={cn(
-                buttonVariants({ variant: 'ghost', className: 'justify-start text-[14px]' }),
-                pathname === link.href && 'text-violet-500 bg-violet-500/10'
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-        <div className="flex flex-col gap-2 pb-4">
-          <Button variant="outline" className="w-full bg-transparent">Sign In</Button>
-          <Link
-            href="/waitlist"
-            className="flex items-center justify-center w-full py-2.5 rounded-lg text-[14px] font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-all"
-          >
-            Get Early Access
-          </Link>
-        </div>
-      </MobileMenu>
-    </header>
-  );
-}
-
-type MobileMenuProps = React.ComponentProps<'div'> & { open: boolean };
-
-function MobileMenu({ open, children, className, ...props }: MobileMenuProps) {
-  if (!open || typeof window === 'undefined') return null;
-  return createPortal(
-    <div
-      id="mobile-menu"
-      className={cn(
-        'bg-[rgb(var(--aegis-bg-primary))]/95',
-        'supports-[backdrop-filter]:bg-[rgb(var(--aegis-bg-primary))]/50',
-        'backdrop-blur-lg',
-        'fixed top-14 right-0 bottom-0 left-0 z-40 flex flex-col overflow-hidden',
-        'border-y border-[rgb(var(--aegis-bg-border))] md:hidden',
-      )}
-    >
-      <div
-        data-slot={open ? 'open' : 'closed'}
-        className={cn(
-          'data-[slot=open]:animate-in data-[slot=open]:zoom-in-97 ease-out',
-          'size-full p-4',
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
-
-─────────────────────────────────────────────
-STEP 4: Update layout.tsx
-─────────────────────────────────────────────
-
-Open website/app/layout.tsx:
-- Add: import { Navbar } from "@/components/ui/navbar"
-- Add <Navbar /> as the first child inside <body>
-- Sticky positioning is built into the Navbar — no spacer div needed
-
-Final layout.tsx body structure so far:
-<body className="aegis-page-bg antialiased">
-  <Navbar />
-  {children}
-</body>
-
-
-─────────────────────────────────────────────
-STEP 5: Verify
-─────────────────────────────────────────────
-
-Run dev server and confirm:
-- Navbar appears on every page
-- Logo: violet shield + "AegisTrace" with violet "Trace"
-- At page top: navbar is transparent, no background
-- After scrolling 10px: frosted-glass background appears with border
-- Active page link highlighted violet
-- Desktop: Features / Pricing / Docs / Changelog + Sign In + Get Early Access
-- Mobile: hamburger button shown; tapping opens fullscreen portal menu
-- Hamburger icon morphs to animated X on open
-- Navigating to any page closes the mobile menu automatically
-- No TypeScript errors
 ```
 
----
-
-### After Running — Verify
-- [ ] `/components/ui/use-scroll.tsx` exists
-- [ ] `/components/ui/menu-toggle-icon.tsx` exists
-- [ ] `/components/ui/navbar.tsx` exists
-- [ ] Navbar appears on every page
-- [ ] Scroll frosted-glass effect triggers correctly
-- [ ] Animated hamburger ↔ X icon works
-- [ ] Mobile portal menu opens/closes
-- [ ] Active link highlighted violet
-- [ ] No TypeScript errors
-
----
----
-
-## COMPONENT 2 — Animated Background (Hero Section)
-
-### What This Does
-Full-screen animated hero with 72 floating SVG path lines that animate continuously, a large letter-by-letter spring-animated title, and a CTA button. Uses `aegis-hero-bg` so it seamlessly matches the background system of every other page.
-
-### Where It Goes
-`website/app/page.tsx` — homepage hero section only.
-
----
-
-### Prompt — Paste This Into Your AI
-
-```
-I am building a Next.js 14 website for AegisTrace. TypeScript, Tailwind CSS, 
-shadcn/ui, App Router. Components in /components/ui. cn() at @/lib/utils.
-framer-motion is installed. The aegis-hero-bg CSS class is in globals.css.
-
-STEP 1: Create /components/ui/background-paths.tsx with this exact code:
-
-"use client";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-
-function FloatingPaths({ position }: { position: number }) {
-  const paths = Array.from({ length: 36 }, (_, i) => ({
-    id: i,
-    d: `M-${380 - i * 5 * position} -${189 + i * 6}C-${380 - i * 5 * position} -${189 + i * 6} -${312 - i * 5 * position} ${216 - i * 6} ${152 - i * 5 * position} ${343 - i * 6}C${616 - i * 5 * position} ${470 - i * 6} ${684 - i * 5 * position} ${875 - i * 6} ${684 - i * 5 * position} ${875 - i * 6}`,
-    width: 0.5 + i * 0.03,
-  }));
-  return (
-    <div className="absolute inset-0 pointer-events-none">
-      <svg className="w-full h-full text-slate-950 dark:text-white" viewBox="0 0 696 316" fill="none">
-        <title>Background Paths</title>
-        {paths.map((path) => (
-          <motion.path
-            key={path.id}
-            d={path.d}
-            stroke="currentColor"
-            strokeWidth={path.width}
-            strokeOpacity={0.1 + path.id * 0.03}
-            initial={{ pathLength: 0.3, opacity: 0.6 }}
-            animate={{ pathLength: 1, opacity: [0.3, 0.6, 0.3], pathOffset: [0, 1, 0] }}
-            transition={{ duration: 20 + Math.random() * 10, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-          />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-export function BackgroundPaths({ title = "Background Paths" }: { title?: string }) {
-  const words = title.split(" ");
-  return (
-    <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden aegis-hero-bg">
-      <div className="absolute inset-0">
-        <FloatingPaths position={1} />
-        <FloatingPaths position={-1} />
-      </div>
-      <div className="relative z-10 container mx-auto px-4 md:px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 2 }}
-          className="max-w-4xl mx-auto"
-        >
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-bold mb-8 tracking-tighter">
-            {words.map((word, wordIndex) => (
-              <span key={wordIndex} className="inline-block mr-4 last:mr-0">
-                {word.split("").map((letter, letterIndex) => (
-                  <motion.span
-                    key={`${wordIndex}-${letterIndex}`}
-                    initial={{ y: 100, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{
-                      delay: wordIndex * 0.1 + letterIndex * 0.03,
-                      type: "spring", stiffness: 150, damping: 25,
-                    }}
-                    className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-neutral-900 to-neutral-700/80 dark:from-white dark:to-white/80"
-                  >
-                    {letter}
-                  </motion.span>
-                ))}
-              </span>
-            ))}
-          </h1>
-          <div className="inline-block group relative bg-gradient-to-b from-black/10 to-white/10 dark:from-white/10 dark:to-black/10 p-px rounded-2xl backdrop-blur-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-            <Button
-              variant="ghost"
-              className="rounded-[1.15rem] px-8 py-6 text-lg font-semibold backdrop-blur-md bg-white/95 hover:bg-white/100 dark:bg-black/95 dark:hover:bg-black/100 text-black dark:text-white transition-all duration-300 group-hover:-translate-y-0.5 border border-black/10 dark:border-white/10"
-            >
-              <span className="opacity-90 group-hover:opacity-100 transition-opacity">Get Early Access</span>
-              <span className="ml-3 opacity-70 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all duration-300">→</span>
-            </Button>
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
-
-STEP 2: In website/app/page.tsx:
-- Add import: import { BackgroundPaths } from "@/components/ui/background-paths"
-- Replace the entire hero section with:
-  <BackgroundPaths title="Know What Your Agent Did" />
-- Keep all other sections unchanged
-- Do NOT touch the Navbar (wired in layout.tsx)
-
-STEP 3: Verify
-- Hero uses aegis-hero-bg (consistent background with all other pages)
-- Title "Know What Your Agent Did" animates letter by letter on load
-- CTA button says "Get Early Access"
-- No TypeScript errors
+Install NPM dependencies:
+```bash
+lucide-react, @radix-ui/react-dialog, @radix-ui/react-slot, class-variance-authority, @radix-ui/react-label
 ```
 
----
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
 
-### After Running — Verify
-- [ ] `/components/ui/background-paths.tsx` exists
-- [ ] Hero uses `aegis-hero-bg` (not a hardcoded colour)
-- [ ] Title animates letter by letter
-- [ ] CTA says "Get Early Access"
-- [ ] No TypeScript errors
-
----
----
-
-## COMPONENT 3 — Pricing Section (Animated Glassy Cards + WebGL Background)
-
-### What This Does
-Full dedicated pricing page with:
-- A **WebGL shader canvas** rendering animated concentric rings at 60fps — automatically adapts to dark and light mode
-- Three **frosted-glass pricing cards** (Free · Pro · Business) with blur effects and gradient borders
-- The Pro tier is elevated with a cyan glow ring and animated "Most Popular" badge
-- **RippleButton CTAs** — clicking sends a ripple wave animation across the button
-- Fully responsive (stacks on mobile)
-- Uses the `aegis-page-bg` system for consistent background
-
-> **Note:** This completely replaces the old framer-motion pricing component. Delete the old pricing file before running this prompt.
-
-### Where It Goes
-`website/app/pricing/page.tsx` — dedicated pricing page.
-
----
-
-### Prompt — Paste This Into Your AI
-
-```
-I am building a Next.js 14 website for AegisTrace — a local AI agent observability 
-tool. TypeScript, Tailwind CSS, shadcn/ui, App Router. Components in /components/ui.
-cn() at @/lib/utils. The site uses darkMode: "class" and the aegis CSS variable 
-system is in globals.css.
-
-NOTE: If a file called pricing-container.tsx or any old pricing component exists 
-in /components/ui, delete it first — it is being replaced entirely.
-
-Do the following steps exactly:
-
-─────────────────────────────────────────────
-STEP 1: Create /components/ui/multi-type-ripple-buttons.tsx
-─────────────────────────────────────────────
-
-import React, { ReactNode, useState, useMemo, MouseEvent, CSSProperties } from 'react';
-
-interface RippleState {
-  key: number; x: number; y: number; size: number; color: string;
-}
-
-interface RippleButtonProps {
-  children: ReactNode;
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
-  className?: string;
-  disabled?: boolean;
-  variant?: 'default' | 'hover' | 'ghost' | 'hoverborder';
-  rippleColor?: string;
-  rippleDuration?: number;
-  hoverBaseColor?: string;
-  hoverRippleColor?: string;
-  hoverBorderEffectColor?: string;
-  hoverBorderEffectThickness?: string;
-}
-
-const JS_RIPPLE_KEYFRAMES = `
-  @keyframes js-ripple-animation {
-    0% { transform: scale(0); opacity: 1; }
-    100% { transform: scale(1); opacity: 0; }
-  }
-  .animate-js-ripple-effect {
-    animation: js-ripple-animation var(--ripple-duration) ease-out forwards;
-  }
-`;
-
-const RippleButton: React.FC<RippleButtonProps> = ({
-  children, onClick, className = '', disabled = false,
-  variant = 'default', rippleColor: userProvidedRippleColor,
-  rippleDuration = 600,
-}) => {
-  const [jsRipples, setJsRipples] = useState<RippleState[]>([]);
-
-  const determinedJsRippleColor = useMemo(() => {
-    if (userProvidedRippleColor) return userProvidedRippleColor;
-    return 'var(--button-ripple-color, rgba(0,0,0,0.1))';
-  }, [userProvidedRippleColor]);
-
-  const createJsRipple = (event: MouseEvent<HTMLButtonElement>) => {
-    const button = event.currentTarget;
-    const rect = button.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height) * 2;
-    const x = event.clientX - rect.left - size / 2;
-    const y = event.clientY - rect.top - size / 2;
-    const newRipple: RippleState = { key: Date.now(), x, y, size, color: determinedJsRippleColor };
-    setJsRipples(prev => [...prev, newRipple]);
-    setTimeout(() => setJsRipples(curr => curr.filter(r => r.key !== newRipple.key)), rippleDuration);
-  };
-
-  const handleButtonClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!disabled) { createJsRipple(event); if (onClick) onClick(event); }
-  };
-
-  const jsRippleElements = (
-    <div className="absolute inset-0 pointer-events-none z-[5]">
-      {jsRipples.map(ripple => (
-        <span
-          key={ripple.key}
-          className="absolute rounded-full animate-js-ripple-effect"
-          style={{
-            left: ripple.x, top: ripple.y, width: ripple.size, height: ripple.size,
-            backgroundColor: ripple.color,
-            ['--ripple-duration' as string]: `${rippleDuration}ms`,
-          } as CSSProperties}
-        />
-      ))}
-    </div>
-  );
-
-  if (variant === 'ghost') {
-    return (
-      <>
-        <style dangerouslySetInnerHTML={{ __html: JS_RIPPLE_KEYFRAMES }} />
-        <button
-          className={`relative border-none bg-transparent isolate overflow-hidden cursor-pointer px-4 py-2 rounded-lg text-lg ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''} ${className}`}
-          onClick={handleButtonClick}
-          disabled={disabled}
-        >
-          <span className="relative z-10 pointer-events-none">{children}</span>
-          {jsRippleElements}
-        </button>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: JS_RIPPLE_KEYFRAMES }} />
-      <button
-        className={`relative border-none overflow-hidden isolate transition-all duration-200 cursor-pointer px-4 py-2 bg-blue-600 hover:opacity-90 text-white rounded-lg ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
-        onClick={handleButtonClick}
-        disabled={disabled}
-      >
-        <span className="relative z-[1] pointer-events-none">{children}</span>
-        {jsRippleElements}
-      </button>
-    </>
-  );
-};
-
-export { RippleButton };
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
 
 
-─────────────────────────────────────────────
-STEP 2: Create /components/ui/aegis-pricing.tsx
-─────────────────────────────────────────────
+the above code is for the navigation menu of the website
 
-'use client';
+--------
+
+
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+animated-glassy-pricing.tsx
 import React, { useRef, useEffect, useState } from 'react';
 import { RippleButton } from "@/components/ui/multi-type-ripple-buttons";
+// --- Internal Helper Components (Not exported) --- //
 
 const CheckIcon = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16" height="16" viewBox="0 0 24 24"
     fill="none" stroke="currentColor" strokeWidth="3"
-    strokeLinecap="round" strokeLinejoin="round" className={className}>
+    strokeLinecap="round" strokeLinejoin="round"
+    className={className}
+  >
     <path d="M20 6 9 17l-5-5" />
   </svg>
 );
@@ -797,12 +492,15 @@ const ShaderCanvas = () => {
   useEffect(() => {
     const root = document.documentElement;
     const updateColor = () => {
-      setBackgroundColor(root.classList.contains('dark') ? [0, 0, 0] : [1.0, 1.0, 1.0]);
+      const isDark = root.classList.contains('dark');
+      setBackgroundColor(isDark ? [0, 0, 0] : [1.0, 1.0, 1.0]);
     };
     updateColor();
-    const observer = new MutationObserver((muts) => {
-      for (const m of muts) {
-        if (m.type === 'attributes' && m.attributeName === 'class') updateColor();
+    const observer = new MutationObserver((mutationsList) => {
+      for (const mutation of mutationsList) {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+          updateColor();
+        }
       }
     });
     observer.observe(root, { attributes: true });
@@ -810,82 +508,117 @@ const ShaderCanvas = () => {
   }, []);
 
   useEffect(() => {
-    const gl = glRef.current; const program = glProgramRef.current; const loc = glBgColorLocationRef.current;
-    if (gl && program && loc) { gl.useProgram(program); gl.uniform3fv(loc, new Float32Array(backgroundColor)); }
+    const gl = glRef.current;
+    const program = glProgramRef.current;
+    const location = glBgColorLocationRef.current;
+    if (gl && program && location) {
+      gl.useProgram(program);
+      gl.uniform3fv(location, new Float32Array(backgroundColor));
+    }
   }, [backgroundColor]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const gl = canvas.getContext('webgl');
-    if (!gl) return;
+    if (!gl) { console.error("WebGL not supported"); return; }
     glRef.current = gl;
 
-    const vsSource = `attribute vec2 aPosition; void main() { gl_Position = vec4(aPosition, 0.0, 1.0); }`;
-    const fsSource = `
+    const vertexShaderSource = `attribute vec2 aPosition; void main() { gl_Position = vec4(aPosition, 0.0, 1.0); }`;
+    const fragmentShaderSource = `
       precision highp float;
-      uniform float iTime; uniform vec2 iResolution; uniform vec3 uBackgroundColor;
-      mat2 rotate2d(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+      uniform float iTime;
+      uniform vec2 iResolution;
+      uniform vec3 uBackgroundColor;
+      mat2 rotate2d(float angle){ float c=cos(angle),s=sin(angle); return mat2(c,-s,s,c); }
       float variation(vec2 v1,vec2 v2,float strength,float speed){ return sin(dot(normalize(v1),normalize(v2))*strength+iTime*speed)/100.0; }
       vec3 paintCircle(vec2 uv,vec2 center,float rad,float width){
-        vec2 diff=center-uv; float len=length(diff);
-        len+=variation(diff,vec2(0.,1.),5.,2.); len-=variation(diff,vec2(1.,0.),5.,2.);
-        float circle=smoothstep(rad-width,rad,len)-smoothstep(rad,rad+width,len);
+        vec2 diff = center-uv;
+        float len = length(diff);
+        len += variation(diff,vec2(0.,1.),5.,2.);
+        len -= variation(diff,vec2(1.,0.),5.,2.);
+        float circle = smoothstep(rad-width,rad,len)-smoothstep(rad,rad+width,len);
         return vec3(circle);
       }
       void main(){
-        vec2 uv=gl_FragCoord.xy/iResolution.xy; uv.x*=1.5; uv.x-=0.25;
-        float mask=0.0; float radius=.35; vec2 center=vec2(.5);
-        mask+=paintCircle(uv,center,radius,.035).r;
-        mask+=paintCircle(uv,center,radius-.018,.01).r;
-        mask+=paintCircle(uv,center,radius+.018,.005).r;
+        vec2 uv = gl_FragCoord.xy/iResolution.xy;
+        uv.x *= 1.5; uv.x -= 0.25;
+        float mask = 0.0;
+        float radius = .35;
+        vec2 center = vec2(.5);
+        mask += paintCircle(uv,center,radius,.035).r;
+        mask += paintCircle(uv,center,radius-.018,.01).r;
+        mask += paintCircle(uv,center,radius+.018,.005).r;
         vec2 v=rotate2d(iTime)*uv;
-        vec3 fg=vec3(v.x,v.y,.7-v.y*v.x);
-        vec3 color=mix(uBackgroundColor,fg,mask);
+        vec3 foregroundColor=vec3(v.x,v.y,.7-v.y*v.x);
+        vec3 color=mix(uBackgroundColor,foregroundColor,mask);
         color=mix(color,vec3(1.),paintCircle(uv,center,radius,.003).r);
         gl_FragColor=vec4(color,1.);
       }`;
 
-    const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s;
+    const compileShader = (type: number, source: string) => {
+      const shader = gl.createShader(type);
+      if (!shader) throw new Error("Could not create shader");
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader) || "Shader compilation error");
+      }
+      return shader;
     };
-    const program = gl.createProgram()!;
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
-    gl.linkProgram(program); gl.useProgram(program);
+
+    const program = gl.createProgram();
+    if (!program) throw new Error("Could not create program");
+    const vertexShader = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
+    const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+    gl.useProgram(program);
     glProgramRef.current = program;
 
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(program, 'aPosition');
-    gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const aPosition = gl.getAttribLocation(program, 'aPosition');
+    gl.enableVertexAttribArray(aPosition);
+    gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0);
 
     const iTimeLoc = gl.getUniformLocation(program, 'iTime');
-    const iResLoc  = gl.getUniformLocation(program, 'iResolution');
+    const iResLoc = gl.getUniformLocation(program, 'iResolution');
     glBgColorLocationRef.current = gl.getUniformLocation(program, 'uBackgroundColor');
     gl.uniform3fv(glBgColorLocationRef.current, new Float32Array(backgroundColor));
 
-    let animId: number;
+    let animationFrameId: number;
     const render = (time: number) => {
       gl.uniform1f(iTimeLoc, time * 0.001);
       gl.uniform2f(iResLoc, canvas.width, canvas.height);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      animId = requestAnimationFrame(render);
+      animationFrameId = requestAnimationFrame(render);
     };
-    const onResize = () => {
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const handleResize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     };
-    onResize();
-    window.addEventListener('resize', onResize);
-    animId = requestAnimationFrame(render);
-    return () => { window.removeEventListener('resize', onResize); cancelAnimationFrame(animId); };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    animationFrameId = requestAnimationFrame(render);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(animationFrameId);
+    };
   }, []);
 
   return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full block z-0 bg-background" />;
 };
 
+
+// --- EXPORTED Building Blocks --- //
+
+/**
+ * We export the Props interface so you can easily type the data for your plans.
+ */
 export interface PricingCardProps {
   planName: string;
   description: string;
@@ -896,23 +629,25 @@ export interface PricingCardProps {
   buttonVariant?: 'primary' | 'secondary';
 }
 
+/**
+ * We export the PricingCard component itself in case you want to use it elsewhere.
+ */
 export const PricingCard = ({
   planName, description, price, features, buttonText, isPopular = false, buttonVariant = 'primary'
 }: PricingCardProps) => {
-  const cardClasses = [
-    'backdrop-blur-[14px] bg-gradient-to-br rounded-2xl shadow-xl flex-1 max-w-xs px-7 py-8',
-    'flex flex-col transition-all duration-300',
-    'from-black/5 to-black/0 border border-black/10',
-    'dark:from-white/10 dark:to-white/5 dark:border-white/10 dark:backdrop-brightness-[0.91]',
-    isPopular ? 'scale-105 relative ring-2 ring-cyan-400/20 dark:from-white/20 dark:to-white/10 dark:border-cyan-400/30 shadow-2xl' : '',
-  ].join(' ');
-
-  const buttonClasses = [
-    'mt-auto w-full py-2.5 rounded-xl font-semibold text-[14px] transition',
-    buttonVariant === 'primary'
-      ? 'bg-cyan-400 hover:bg-cyan-300 text-foreground'
-      : 'bg-black/10 hover:bg-black/20 text-foreground border border-black/20 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/20',
-  ].join(' ');
+  const cardClasses = `
+    backdrop-blur-[14px] bg-gradient-to-br rounded-2xl shadow-xl flex-1 max-w-xs px-7 py-8 flex flex-col transition-all duration-300
+    from-black/5 to-black/0 border border-black/10
+    dark:from-white/10 dark:to-white/5 dark:border-white/10 dark:backdrop-brightness-[0.91]
+    ${isPopular ? 'scale-105 relative ring-2 ring-cyan-400/20 dark:from-white/20 dark:to-white/10 dark:border-cyan-400/30 shadow-2xl' : ''}
+  `;
+  const buttonClasses = `
+    mt-auto w-full py-2.5 rounded-xl font-semibold text-[14px] transition font-sans
+    ${buttonVariant === 'primary' 
+      ? 'bg-cyan-400 hover:bg-cyan-300 text-foreground' 
+      : 'bg-black/10 hover:bg-black/20 text-foreground border border-black/20 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/20'
+    }
+  `;
 
   return (
     <div className={cardClasses.trim()}>
@@ -922,19 +657,18 @@ export const PricingCard = ({
         </div>
       )}
       <div className="mb-3">
-        <h2 className="text-[40px] font-extralight tracking-[-0.03em] text-foreground">{planName}</h2>
-        <p className="text-[15px] text-foreground/70 mt-1">{description}</p>
+        <h2 className="text-[48px] font-extralight tracking-[-0.03em] text-foreground font-display">{planName}</h2>
+        <p className="text-[16px] text-foreground/70 mt-1 font-sans">{description}</p>
       </div>
       <div className="my-6 flex items-baseline gap-2">
-        <span className="text-[48px] font-extralight text-foreground">${price}</span>
-        <span className="text-[14px] text-foreground/70">/mo</span>
+        <span className="text-[48px] font-extralight text-foreground font-display">${price}</span>
+        <span className="text-[14px] text-foreground/70 font-sans">/mo</span>
       </div>
-      <div className="w-full mb-5 h-px bg-[linear-gradient(90deg,transparent,rgba(0,0,0,0.1)_50%,transparent)] dark:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.15)_50%,transparent)]" />
-      <ul className="flex flex-col gap-2.5 text-[14px] text-foreground/90 mb-6">
-        {features.map((feature, i) => (
-          <li key={i} className="flex items-center gap-2.5">
-            <CheckIcon className="text-cyan-400 w-4 h-4 shrink-0" />
-            {feature}
+      <div className="card-divider w-full mb-5 h-px bg-[linear-gradient(90deg,transparent,rgba(0,0,0,0.1)_50%,transparent)] dark:bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.09)_20%,rgba(255,255,255,0.22)_50%,rgba(255,255,255,0.09)_80%,transparent)]"></div>
+      <ul className="flex flex-col gap-2 text-[14px] text-foreground/90 mb-6 font-sans">
+        {features.map((feature, index) => (
+          <li key={index} className="flex items-center gap-2">
+            <CheckIcon className="text-cyan-400 w-4 h-4" /> {feature}
           </li>
         ))}
       </ul>
@@ -943,25 +677,35 @@ export const PricingCard = ({
   );
 };
 
-interface AegisPricingPageProps {
+
+// --- EXPORTED Customizable Page Component --- //
+
+interface ModernPricingPageProps {
+  /** The main title. Can be a string or a ReactNode for more complex content. */
   title: React.ReactNode;
+  /** The subtitle text appearing below the main title. */
   subtitle: React.ReactNode;
+  /** An array of plan objects that conform to PricingCardProps. */
   plans: PricingCardProps[];
+  /** Whether to show the animated WebGL background. Defaults to true. */
   showAnimatedBackground?: boolean;
 }
 
-export const AegisPricingPage = ({
-  title, subtitle, plans, showAnimatedBackground = true,
-}: AegisPricingPageProps) => {
+export const ModernPricingPage = ({
+  title,
+  subtitle,
+  plans,
+  showAnimatedBackground = true,
+}: ModernPricingPageProps) => {
   return (
-    <div className="aegis-page-bg text-foreground min-h-screen w-full overflow-x-hidden">
+    <div className="bg-background text-foreground min-h-screen w-full overflow-x-hidden">
       {showAnimatedBackground && <ShaderCanvas />}
-      <main className="relative w-full min-h-screen flex flex-col items-center justify-center px-4 py-20">
-        <div className="w-full max-w-5xl mx-auto text-center mb-16">
-          <h1 className="text-[48px] md:text-[64px] font-extralight leading-tight tracking-[-0.03em] bg-clip-text text-transparent bg-gradient-to-r from-slate-900 via-cyan-500 to-blue-600 dark:from-white dark:via-cyan-300 dark:to-blue-400">
+      <main className="relative w-full min-h-screen flex flex-col items-center justify-center px-4 py-8">
+        <div className="w-full max-w-5xl mx-auto text-center mb-14">
+          <h1 className="text-[48px] md:text-[64px] font-extralight leading-tight tracking-[-0.03em] bg-clip-text text-transparent bg-gradient-to-r from-slate-900 via-cyan-500 to-blue-600 dark:from-white dark:via-cyan-300 dark:to-blue-400 font-display">
             {title}
           </h1>
-          <p className="mt-4 text-[16px] md:text-[20px] text-foreground/70 max-w-2xl mx-auto">
+          <p className="mt-3 text-[16px] md:text-[20px] text-foreground/80 max-w-2xl mx-auto font-sans">
             {subtitle}
           </p>
         </div>
@@ -973,768 +717,1286 @@ export const AegisPricingPage = ({
   );
 };
 
+demo.tsx
+import { ModernPricingPage, PricingCardProps  } from "@/components/ui/animated-glassy-pricing";
 
-─────────────────────────────────────────────
-STEP 3: Create/replace website/app/pricing/page.tsx
-─────────────────────────────────────────────
-
-"use client"
-import { AegisPricingPage, PricingCardProps } from "@/components/ui/aegis-pricing"
-
-const PLANS: PricingCardProps[] = [
-  {
-    planName: "Free",
-    description: "Start monitoring your agents with zero commitment.",
-    price: "0",
-    features: [
-      "Up to 1,000 traces / month",
-      "7-day trace history",
-      "Basic anomaly scoring",
-      "LangChain integration",
-      "Community support",
-    ],
-    buttonText: "Get Started Free",
-    buttonVariant: "secondary",
-    isPopular: false,
+const myPricingPlans: PricingCardProps[] = [
+  { 
+    planName: 'Basic', 
+    description: 'Perfect for personal projects and hobbyists.', 
+    price: '0', 
+    features: ['1 User', '1GB Storage', 'Community Forum'], 
+    buttonText: 'Get Started', 
+    buttonVariant: 'secondary'
   },
-  {
-    planName: "Pro",
-    description: "Everything you need for production AI agents.",
-    price: "49",
-    features: [
-      "Unlimited traces",
-      "90-day history",
-      "Full anomaly detection",
-      "One-click kill switch",
-      "Compliance PDF reports",
-      "Email & Slack alerts",
-      "Up to 10 agents",
-    ],
-    buttonText: "Start Pro Trial",
-    buttonVariant: "primary",
-    isPopular: true,
+  { 
+    planName: 'Team', 
+    description: 'Collaborate with your team on multiple projects.', 
+    price: '49', 
+    features: ['10 Users', '100GB Storage', 'Email Support', 'Shared Workspaces'], 
+    buttonText: 'Choose Team Plan', 
+    isPopular: true, 
+    buttonVariant: 'primary' 
   },
-  {
-    planName: "Business",
-    description: "For teams running AI at scale.",
-    price: "299",
-    features: [
-      "Everything in Pro",
-      "Unlimited agents",
-      "365-day history",
-      "Custom thresholds",
-      "SOC2 + GDPR templates",
-      "Dedicated support",
-      "SLA guarantee",
-    ],
-    buttonText: "Contact Sales",
-    buttonVariant: "primary",
-    isPopular: false,
+  { 
+    planName: 'Agency', 
+    description: 'Manage all your clients under one roof.', 
+    price: '149', 
+    features: ['Unlimited Users', '1TB Storage', 'Dedicated Support', 'Client Invoicing'], 
+    buttonText: 'Contact Us', 
+    buttonVariant: 'primary' 
   },
-]
+];
 
-export default function PricingPage() {
-  return (
-    <AegisPricingPage
-      title={<>Simple, <span className="text-cyan-400">Transparent</span> Pricing</>}
-      subtitle="Start free. Scale when you need to. No credit card required."
-      plans={PLANS}
-      showAnimatedBackground={true}
-    />
-  )
+const Default = () => {
+  return <ModernPricingPage
+        title={
+          <>
+            Find the <span className="text-cyan-400">Perfect Plan</span> for Your Business
+          </>
+        }
+        subtitle="Start for free, then grow with us. Flexible plans for projects of all sizes."
+        plans={myPricingPlans}
+        showAnimatedBackground={true}
+      />
+;
+};
+
+export { Default };
+```
+
+Copy-paste these files for dependencies:
+```tsx
+easemize/multi-type-ripple-buttons
+import React, { ReactNode, useState, useMemo, MouseEvent, CSSProperties } from 'react';
+
+interface RippleState {
+  key: number;
+  x: number;
+  y: number;
+  size: number;
+  color: string;
 }
 
-
-─────────────────────────────────────────────
-STEP 4: Add CSS variables for ripple button
-─────────────────────────────────────────────
-
-In globals.css, inside :root add:
-  --button-ripple-color: oklch(0.145 0 0 / 0.3);
-
-In globals.css, inside .dark add:
-  --button-ripple-color: oklch(0.985 0 0 / 0.5);
-
-
-─────────────────────────────────────────────
-STEP 5: Verify
-─────────────────────────────────────────────
-
-Go to /pricing and confirm:
-- WebGL animated ring plays in the background at 60fps
-- Background shader colour matches dark/light mode automatically
-- Three frosted-glass cards side by side (stacked on mobile)
-- Pro card is elevated with cyan ring + "Most Popular" badge
-- Clicking any CTA button triggers a ripple wave
-- Feature list items have cyan check icons
-- No TypeScript errors
-```
-
----
-
-### After Running — Verify
-- [ ] `/components/ui/multi-type-ripple-buttons.tsx` exists
-- [ ] `/components/ui/aegis-pricing.tsx` exists
-- [ ] Old `pricing-container.tsx` deleted (if it existed)
-- [ ] `/app/pricing/page.tsx` uses `AegisPricingPage`
-- [ ] WebGL shader plays in background
-- [ ] Free · Pro · Business cards render
-- [ ] Pro card has "Most Popular" badge + cyan ring
-- [ ] RippleButton works on all CTAs
-- [ ] No TypeScript errors
-
----
----
-
-## COMPONENT 4 — Feature Cards with Meteor Effect
-
-### What This Does
-Shooting-star meteor streaks that rain across feature cards. Used on the homepage "Why AegisTrace" section and on the `/features` dedicated page. Each card has a dark card background with animated meteors flying diagonally across the surface — a premium space-tech effect that fits AegisTrace's brand.
-
-### Where It Goes
-- `website/app/page.tsx` — "Why AegisTrace" 3-card section below the hero
-- `website/app/features/page.tsx` — full 9-card feature grid
-
----
-
-### Prompt — Paste This Into Your AI
-
-```
-I am building a Next.js 14 website for AegisTrace. TypeScript, Tailwind CSS, 
-shadcn/ui, App Router. Components in /components/ui. cn() at @/lib/utils.
-The aegis CSS variable system is in globals.css. lucide-react is installed.
-
-Do the following steps exactly:
-
-─────────────────────────────────────────────
-STEP 1: Add meteor animation to tailwind.config.ts
-─────────────────────────────────────────────
-
-Open tailwind.config.ts and add to the extend section:
-
-extend: {
-  animation: {
-    "meteor-effect": "meteor 5s linear infinite",
-  },
-  keyframes: {
-    meteor: {
-      "0%":   { transform: "rotate(215deg) translateX(0)",      opacity: "1" },
-      "70%":  { opacity: "1" },
-      "100%": { transform: "rotate(215deg) translateX(-500px)", opacity: "0" },
-    },
-  },
-},
-
-
-─────────────────────────────────────────────
-STEP 2: Create /components/ui/meteors.tsx
-─────────────────────────────────────────────
-
-import { cn } from "@/lib/utils";
-import React from "react";
-
-export const Meteors = ({
-  number,
-  className,
-}: {
-  number?: number;
+interface RippleButtonProps {
+  children: ReactNode;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   className?: string;
+  disabled?: boolean;
+  variant?: 'default' | 'hover' | 'ghost' | 'hoverborder';
+  rippleColor?: string; // User override for the JS click ripple color
+  rippleDuration?: number; // Duration for the JS click ripple (all variants)
+
+  // For 'hover' variant
+  hoverBaseColor?: string;
+  hoverRippleColor?: string;
+
+  // For 'hoverborder' variant
+  hoverBorderEffectColor?: string; // Color of the visual effect forming the border
+  hoverBorderEffectThickness?: string; // Thickness of the border effect (e.g., "0.3em", "2px")
+}
+
+const hexToRgba = (hex: string, alpha: number): string => {
+  let hexValue = hex.startsWith('#') ? hex.slice(1) : hex;
+  if (hexValue.length === 3) {
+    hexValue = hexValue.split('').map(char => char + char).join('');
+  }
+  const r = parseInt(hexValue.slice(0, 2), 16);
+  const g = parseInt(hexValue.slice(2, 4), 16);
+  const b = parseInt(hexValue.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+const GRID_HOVER_NUM_COLS = 36;
+const GRID_HOVER_NUM_ROWS = 12;
+const GRID_HOVER_TOTAL_CELLS = GRID_HOVER_NUM_COLS * GRID_HOVER_NUM_ROWS;
+const GRID_HOVER_RIPPLE_EFFECT_SIZE = "18.973665961em";
+
+const JS_RIPPLE_KEYFRAMES = `
+  @keyframes js-ripple-animation {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  .animate-js-ripple-effect {
+    animation: js-ripple-animation var(--ripple-duration) ease-out forwards;
+  }
+`;
+
+const RippleButton: React.FC<RippleButtonProps> = ({
+  children,
+  onClick,
+  className = '',
+  disabled = false,
+  variant = 'default',
+  rippleColor: userProvidedRippleColor,
+  rippleDuration = 600,
+  hoverBaseColor = '#6996e2',
+  hoverRippleColor: customHoverRippleColor,
+  hoverBorderEffectColor = '#6996e277',
+  hoverBorderEffectThickness = '0.3em',
 }) => {
-  const meteors = new Array(number || 20).fill(true);
-  return (
-    <>
-      {meteors.map((el, idx) => (
+  const [jsRipples, setJsRipples] = useState<RippleState[]>([]);
+
+  const determinedJsRippleColor = useMemo(() => {
+    if (userProvidedRippleColor) {
+      return userProvidedRippleColor;
+    }
+    return 'var(--button-ripple-color, rgba(0, 0, 0, 0.1))';
+  }, [userProvidedRippleColor]);
+
+  const dynamicGridHoverStyles = useMemo(() => {
+    let nthChildHoverRules = '';
+    const cellDim = 0.25;
+    const initialTopOffset = 0.125;
+    const initialLeftOffset = 0.1875;
+
+    // Standardized hover transition duration for width and height
+    const hoverEffectDuration = '0.9s'; // CHANGED: Standardized to 0.9s
+
+    for (let r = 0; r < GRID_HOVER_NUM_ROWS; r++) {
+      for (let c = 0; c < GRID_HOVER_NUM_COLS; c++) {
+        const childIndex = r * GRID_HOVER_NUM_COLS + c + 1;
+        const topPos = initialTopOffset + r * cellDim;
+        const leftPos = initialLeftOffset + c * cellDim;
+
+        if (variant === 'hover') {
+          nthChildHoverRules += `
+            .hover-variant-grid-cell:nth-child(${childIndex}):hover ~ .hover-variant-visual-ripple {
+              top: ${topPos}em; left: ${leftPos}em;
+              transition: width ${hoverEffectDuration} ease, height ${hoverEffectDuration} ease, top 0s linear, left 0s linear;
+            }`;
+        } else if (variant === 'hoverborder') {
+          nthChildHoverRules += `
+            .hoverborder-variant-grid-cell:nth-child(${childIndex}):hover ~ .hoverborder-variant-visual-ripple {
+              top: ${topPos}em; left: ${leftPos}em;
+              transition: width ${hoverEffectDuration} ease-out, height ${hoverEffectDuration} ease-out, top 0s linear, left 0s linear;
+            }`; // Using ease-out for hoverborder as it was before, just changed duration
+        }
+      }
+    }
+
+    if (variant === 'hover') {
+      const actualHoverRippleColor = customHoverRippleColor
+        ? customHoverRippleColor
+        : hexToRgba(hoverBaseColor, 0.466);
+      return `
+        .hover-variant-visual-ripple {
+          background-color: ${actualHoverRippleColor};
+          transition: width ${hoverEffectDuration} ease, height ${hoverEffectDuration} ease, top 99999s linear, left 99999s linear;
+        }
+        .hover-variant-grid-cell:hover ~ .hover-variant-visual-ripple {
+          width: ${GRID_HOVER_RIPPLE_EFFECT_SIZE}; height: ${GRID_HOVER_RIPPLE_EFFECT_SIZE};
+        }
+        ${nthChildHoverRules}
+      `;
+    } else if (variant === 'hoverborder') {
+      return `
+        .hoverborder-variant-ripple-container {
+          padding: ${hoverBorderEffectThickness};
+          mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          mask-composite: exclude;
+          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+        }
+        .hoverborder-variant-visual-ripple {
+          background-color: ${hoverBorderEffectColor};
+          /* Ensure the base transition also uses the standardized duration for width/height */
+          transition: width ${hoverEffectDuration} ease-out, height ${hoverEffectDuration} ease-out, top 99999s linear, left 9999s linear;
+        }
+        .hoverborder-variant-grid-cell:hover ~ .hoverborder-variant-visual-ripple {
+          width: ${GRID_HOVER_RIPPLE_EFFECT_SIZE}; height: ${GRID_HOVER_RIPPLE_EFFECT_SIZE};
+        }
+        ${nthChildHoverRules}
+      `;
+    }
+    return '';
+  }, [variant, hoverBaseColor, customHoverRippleColor, hoverBorderEffectColor, hoverBorderEffectThickness]);
+
+  const createJsRipple = (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 2;
+    const x = event.clientX - rect.left - size / 2;
+    const y = event.clientY - rect.top - size / 2;
+    const newRipple: RippleState = { key: Date.now(), x, y, size, color: determinedJsRippleColor };
+    setJsRipples(prev => [...prev, newRipple]);
+    setTimeout(() => {
+      setJsRipples(currentRipples => currentRipples.filter(r => r.key !== newRipple.key));
+    }, rippleDuration);
+  };
+
+  const handleButtonClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!disabled) {
+      createJsRipple(event);
+      if (onClick) onClick(event);
+    }
+  };
+
+  const jsRippleElements = (
+    <div className="absolute inset-0 pointer-events-none z-[5]">
+      {jsRipples.map(ripple => (
         <span
-          key={"meteor" + idx}
-          className={cn(
-            "animate-meteor-effect absolute top-1/2 left-1/2 h-0.5 w-0.5 rounded-[9999px] bg-slate-500 shadow-[0_0_0_1px_#ffffff10] rotate-[215deg]",
-            "before:content-[''] before:absolute before:top-1/2 before:transform before:-translate-y-[50%] before:w-[50px] before:h-[1px] before:bg-gradient-to-r before:from-[#64748b] before:to-transparent",
-            className
-          )}
+          key={ripple.key}
+          className="absolute rounded-full animate-js-ripple-effect"
           style={{
-            top: 0,
-            left: Math.floor(Math.random() * (400 - -400) + -400) + "px",
-            animationDelay: Math.random() * (0.8 - 0.2) + 0.2 + "s",
-            animationDuration: Math.floor(Math.random() * (10 - 2) + 2) + "s",
-          }}
+            left: ripple.x, top: ripple.y, width: ripple.size, height: ripple.size,
+            backgroundColor: ripple.color,
+            ['--ripple-duration' as any]: `${rippleDuration}ms`,
+          } as CSSProperties}
         />
       ))}
+    </div>
+  );
+
+  if (variant === 'hover') {
+    const hoverButtonFinalClassName = [
+      "relative", "rounded-lg", "text-lg", "px-4", "py-2",
+      "border-none", "bg-transparent", "isolate", "overflow-hidden", "cursor-pointer",
+      disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
+      className,
+    ].filter(Boolean).join(" ");
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: JS_RIPPLE_KEYFRAMES }} />
+        <style dangerouslySetInnerHTML={{ __html: dynamicGridHoverStyles }} />
+        <button className={hoverButtonFinalClassName} onClick={handleButtonClick} disabled={disabled}>
+          <span className="relative z-[10] pointer-events-none">{children}</span>
+          {jsRippleElements}
+          <div
+            className="hover-variant-grid-container absolute inset-0 grid overflow-hidden pointer-events-none z-[0]"
+            style={{ gridTemplateColumns: `repeat(${GRID_HOVER_NUM_COLS}, 0.25em)` }}
+          >
+            {Array.from({ length: GRID_HOVER_TOTAL_CELLS }, (_, index) => (
+              <span key={index} className="hover-variant-grid-cell relative flex justify-center items-center pointer-events-auto" />
+            ))}
+            <div className="hover-variant-visual-ripple pointer-events-none absolute w-0 h-0 rounded-full transform -translate-x-1/2 -translate-y-1/2 top-0 left-0 z-[-1]" />
+          </div>
+        </button>
+      </>
+    );
+  }
+
+  if (variant === 'hoverborder') {
+    const hoverBorderButtonFinalClassName = [
+      "relative", "rounded-lg", "overflow-hidden", "text-lg", "px-4", "py-2",
+      "border-none", "bg-transparent", "isolate", "cursor-pointer",
+      disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
+      className,
+    ].filter(Boolean).join(" ");
+
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: JS_RIPPLE_KEYFRAMES }} />
+        <style dangerouslySetInnerHTML={{ __html: dynamicGridHoverStyles }} />
+        <button
+          className={hoverBorderButtonFinalClassName}
+          onClick={handleButtonClick}
+          disabled={disabled}
+        >
+          <span className="relative z-[10] pointer-events-none">{children}</span>
+          {jsRippleElements}
+          <div
+            className="hoverborder-variant-ripple-container absolute inset-0 grid rounded-[0.8em] overflow-hidden pointer-events-none z-[0]"
+            style={{ gridTemplateColumns: `repeat(${GRID_HOVER_NUM_COLS}, 0.25em)` }}
+          >
+            {Array.from({ length: GRID_HOVER_TOTAL_CELLS }, (_, index) => (
+              <span
+                key={index}
+                className="hoverborder-variant-grid-cell relative flex justify-center items-center pointer-events-auto"
+              />
+            ))}
+            <div className="hoverborder-variant-visual-ripple pointer-events-none absolute w-0 h-0 rounded-full transform -translate-x-1/2 -translate-y-1/2 top-0 left-0 z-[-1]" />
+          </div>
+        </button>
+      </>
+    );
+  }
+
+  if (variant === 'ghost') {
+    const ghostButtonFinalClassName = [
+      "relative", "border-none", "bg-transparent", "isolate", "overflow-hidden", "cursor-pointer",
+      "px-4", "py-2", "rounded-lg", "text-lg",
+      disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
+      className,
+    ].filter(Boolean).join(" ");
+    return (
+      <>
+        <style dangerouslySetInnerHTML={{ __html: JS_RIPPLE_KEYFRAMES }} />
+        <button className={ghostButtonFinalClassName} onClick={handleButtonClick} disabled={disabled}>
+          <span className="relative z-10 pointer-events-none">{children}</span>
+          {jsRippleElements}
+        </button>
+      </>
+    );
+  }
+
+  // Default variant
+  const baseClasses = "relative border-none overflow-hidden isolate transition-all duration-200 cursor-pointer px-4 py-2 bg-blue-600 hover:opacity-90 text-white rounded-lg";
+  const disabledClasses = disabled ? "opacity-50 cursor-not-allowed" : "";
+  const buttonClasses = `${baseClasses} ${disabledClasses} ${className}`;
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: JS_RIPPLE_KEYFRAMES }} />
+      <button className={buttonClasses} onClick={handleButtonClick} disabled={disabled}>
+        <span className="relative z-[1] pointer-events-none">{children}</span>
+        {jsRippleElements}
+      </button>
     </>
   );
 };
 
+export { RippleButton };
+```
 
-─────────────────────────────────────────────
-STEP 3: Create /components/ui/aegis-feature-card.tsx
-─────────────────────────────────────────────
+Extend existing Tailwind 4 index.css with this code (or if project uses Tailwind 3, extend tailwind.config.js or globals.css):
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
 
-import React from "react";
-import { Meteors } from "@/components/ui/meteors";
-import { cn } from "@/lib/utils";
-
-export interface FeatureCardProps {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  className?: string;
-  meteorCount?: number;
+@theme inline {
+  --radius-none: 0px;
+  --radius-xs: 0.125rem;
+  --radius-default: 0.375rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.875rem;
+  --radius-full: 9999px;
+  --color-button-ripple-color: var(----button-ripple-color);
 }
 
-export function FeatureCard({
-  icon, title, description, className, meteorCount = 15,
-}: FeatureCardProps) {
+:root {
+  --button-ripple-color: oklch(0.145 0 0 / 0.3);
+}
+
+.dark {
+  --background: oklch(0.10 0 0);
+  --button-ripple-color: oklch(0.985 0 0 / 0.5);
+}
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
+
+
+the above code if for the procing section of the website
+
+-------
+
+
+
+
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+shooting-stars.tsx
+"use client";
+import { cn } from "@/lib/utils";
+import React, { useEffect, useState, useRef } from "react";
+
+interface ShootingStar {
+  id: number;
+  x: number;
+  y: number;
+  angle: number;
+  scale: number;
+  speed: number;
+  distance: number;
+}
+
+interface ShootingStarsProps {
+  minSpeed?: number;
+  maxSpeed?: number;
+  minDelay?: number;
+  maxDelay?: number;
+  starColor?: string;
+  trailColor?: string;
+  starWidth?: number;
+  starHeight?: number;
+  className?: string;
+}
+
+const getRandomStartPoint = () => {
+  const side = Math.floor(Math.random() * 4);
+  const offset = Math.random() * window.innerWidth;
+
+  switch (side) {
+    case 0:
+      return { x: offset, y: 0, angle: 45 };
+    case 1:
+      return { x: window.innerWidth, y: offset, angle: 135 };
+    case 2:
+      return { x: offset, y: window.innerHeight, angle: 225 };
+    case 3:
+      return { x: 0, y: offset, angle: 315 };
+    default:
+      return { x: 0, y: 0, angle: 45 };
+  }
+};
+export const ShootingStars: React.FC<ShootingStarsProps> = ({
+  minSpeed = 10,
+  maxSpeed = 30,
+  minDelay = 1200,
+  maxDelay = 4200,
+  starColor = "#9E00FF",
+  trailColor = "#2EB9DF",
+  starWidth = 10,
+  starHeight = 1,
+  className,
+}) => {
+  const [star, setStar] = useState<ShootingStar | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const createStar = () => {
+      const { x, y, angle } = getRandomStartPoint();
+      const newStar: ShootingStar = {
+        id: Date.now(),
+        x,
+        y,
+        angle,
+        scale: 1,
+        speed: Math.random() * (maxSpeed - minSpeed) + minSpeed,
+        distance: 0,
+      };
+      setStar(newStar);
+
+      const randomDelay = Math.random() * (maxDelay - minDelay) + minDelay;
+      setTimeout(createStar, randomDelay);
+    };
+
+    createStar();
+
+    return () => {};
+  }, [minSpeed, maxSpeed, minDelay, maxDelay]);
+
+  useEffect(() => {
+    const moveStar = () => {
+      if (star) {
+        setStar((prevStar) => {
+          if (!prevStar) return null;
+          const newX =
+            prevStar.x +
+            prevStar.speed * Math.cos((prevStar.angle * Math.PI) / 180);
+          const newY =
+            prevStar.y +
+            prevStar.speed * Math.sin((prevStar.angle * Math.PI) / 180);
+          const newDistance = prevStar.distance + prevStar.speed;
+          const newScale = 1 + newDistance / 100;
+          if (
+            newX < -20 ||
+            newX > window.innerWidth + 20 ||
+            newY < -20 ||
+            newY > window.innerHeight + 20
+          ) {
+            return null;
+          }
+          return {
+            ...prevStar,
+            x: newX,
+            y: newY,
+            distance: newDistance,
+            scale: newScale,
+          };
+        });
+      }
+    };
+
+    const animationFrame = requestAnimationFrame(moveStar);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [star]);
+
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl", className)}>
-      {/* Glow backdrop */}
-      <div className="absolute inset-0 h-full w-full bg-gradient-to-r from-violet-600/20 to-cyan-600/20 transform scale-[0.80] rounded-full blur-3xl" />
+    <svg
+      ref={svgRef}
+      className={cn("w-full h-full absolute inset-0", className)}
+    >
+      {star && (
+        <rect
+          key={star.id}
+          x={star.x}
+          y={star.y}
+          width={starWidth * star.scale}
+          height={starHeight}
+          fill="url(#gradient)"
+          transform={`rotate(${star.angle}, ${
+            star.x + (starWidth * star.scale) / 2
+          }, ${star.y + starHeight / 2})`}
+        />
+      )}
+      <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style={{ stopColor: trailColor, stopOpacity: 0 }} />
+          <stop
+            offset="100%"
+            style={{ stopColor: starColor, stopOpacity: 1 }}
+          />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+};
 
-      {/* Card body */}
-      <div className="relative shadow-xl bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] px-6 py-8 h-full overflow-hidden rounded-2xl flex flex-col justify-end items-start">
-        {/* Icon */}
-        <div className="h-8 w-8 rounded-full border border-[rgb(var(--aegis-bg-border))] flex items-center justify-center mb-4 text-[rgb(var(--aegis-accent))]">
-          {icon}
-        </div>
 
-        <h3 className="font-semibold text-lg text-[rgb(var(--aegis-text-primary))] mb-3 relative z-50">
-          {title}
-        </h3>
+demo.tsx
+"use client";
+import React from "react";
+import { ShootingStars } from "@/components/ui/shooting-stars";
 
-        <p className="text-sm text-[rgb(var(--aegis-text-muted))] relative z-50 leading-relaxed">
-          {description}
-        </p>
-
-        {/* Meteor shooting-star effect */}
-        <Meteors number={meteorCount} />
+export function ShootingStarsDemo() {
+  return (
+    <div className="h-[40rem] w-full bg-black relative overflow-hidden">
+      {/* Background with stars */}
+      <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.15)_0%,rgba(0,0,0,0)_80%)]" />
+        <div className="stars absolute inset-0" />
       </div>
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col items-center justify-center h-full text-center">
+        <h1 className="text-4xl md:text-6xl font-bold text-white mb-8">
+          Shooting Stars Effect
+        </h1>
+        <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto px-4">
+          A mesmerizing background effect with customizable shooting stars traversing across the screen
+        </p>
+      </div>
+
+      {/* Multiple shooting star layers with different colors and speeds */}
+      <ShootingStars
+        starColor="#9E00FF"
+        trailColor="#2EB9DF"
+        minSpeed={15}
+        maxSpeed={35}
+        minDelay={1000}
+        maxDelay={3000}
+      />
+      <ShootingStars
+        starColor="#FF0099"
+        trailColor="#FFB800"
+        minSpeed={10}
+        maxSpeed={25}
+        minDelay={2000}
+        maxDelay={4000}
+      />
+      <ShootingStars
+        starColor="#00FF9E"
+        trailColor="#00B8FF"
+        minSpeed={20}
+        maxSpeed={40}
+        minDelay={1500}
+        maxDelay={3500}
+      />
+
+      <style jsx>{`
+        .stars {
+          background-image: 
+            radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0)),
+            radial-gradient(2px 2px at 160px 120px, #ddd, rgba(0,0,0,0));
+          background-repeat: repeat;
+          background-size: 200px 200px;
+          animation: twinkle 5s ease-in-out infinite;
+          opacity: 0.5;
+        }
+
+        @keyframes twinkle {
+          0% { opacity: 0.5; }
+          50% { opacity: 0.8; }
+          100% { opacity: 0.5; }
+        }
+      `}</style>
+    </div>
+  );
+}
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
+
+
+the above code is for the landing page of the website 
+
+---------
+
+
+
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+footer-section.tsx
+'use client';
+import React from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { FacebookIcon, FrameIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from 'lucide-react';
+
+interface FooterLink {
+	title: string;
+	href: string;
+	icon?: React.ComponentType<{ className?: string }>;
+}
+
+interface FooterSection {
+	label: string;
+	links: FooterLink[];
+}
+
+const footerLinks: FooterSection[] = [
+	{
+		label: 'Product',
+		links: [
+			{ title: 'Features', href: '#features' },
+			{ title: 'Pricing', href: '#pricing' },
+			{ title: 'Testimonials', href: '#testimonials' },
+			{ title: 'Integration', href: '/' },
+		],
+	},
+	{
+		label: 'Company',
+		links: [
+			{ title: 'FAQs', href: '/faqs' },
+			{ title: 'About Us', href: '/about' },
+			{ title: 'Privacy Policy', href: '/privacy' },
+			{ title: 'Terms of Services', href: '/terms' },
+		],
+	},
+	{
+		label: 'Resources',
+		links: [
+			{ title: 'Blog', href: '/blog' },
+			{ title: 'Changelog', href: '/changelog' },
+			{ title: 'Brand', href: '/brand' },
+			{ title: 'Help', href: '/help' },
+		],
+	},
+	{
+		label: 'Social Links',
+		links: [
+			{ title: 'Facebook', href: '#', icon: FacebookIcon },
+			{ title: 'Instagram', href: '#', icon: InstagramIcon },
+			{ title: 'Youtube', href: '#', icon: YoutubeIcon },
+			{ title: 'LinkedIn', href: '#', icon: LinkedinIcon },
+		],
+	},
+];
+
+export function Footer() {
+	return (
+		<footer className="md:rounded-t-6xl relative w-full max-w-6xl mx-auto flex flex-col items-center justify-center rounded-t-4xl border-t bg-[radial-gradient(35%_128px_at_50%_0%,theme(backgroundColor.white/8%),transparent)] px-6 py-12 lg:py-16">
+			<div className="bg-foreground/20 absolute top-0 right-1/2 left-1/2 h-px w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full blur" />
+
+			<div className="grid w-full gap-8 xl:grid-cols-3 xl:gap-8">
+				<AnimatedContainer className="space-y-4">
+					<FrameIcon className="size-8" />
+					<p className="text-muted-foreground mt-8 text-sm md:mt-0">
+						© {new Date().getFullYear()} Asme. All rights reserved.
+					</p>
+				</AnimatedContainer>
+
+				<div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-4 xl:col-span-2 xl:mt-0">
+					{footerLinks.map((section, index) => (
+						<AnimatedContainer key={section.label} delay={0.1 + index * 0.1}>
+							<div className="mb-10 md:mb-0">
+								<h3 className="text-xs">{section.label}</h3>
+								<ul className="text-muted-foreground mt-4 space-y-2 text-sm">
+									{section.links.map((link) => (
+										<li key={link.title}>
+											<a
+												href={link.href}
+												className="hover:text-foreground inline-flex items-center transition-all duration-300"
+											>
+												{link.icon && <link.icon className="me-1 size-4" />}
+												{link.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						</AnimatedContainer>
+					))}
+				</div>
+			</div>
+		</footer>
+	);
+};
+
+type ViewAnimationProps = {
+	delay?: number;
+	className?: ComponentProps<typeof motion.div>['className'];
+	children: ReactNode;
+};
+
+function AnimatedContainer({ className, delay = 0.1, children }: ViewAnimationProps) {
+	const shouldReduceMotion = useReducedMotion();
+
+	if (shouldReduceMotion) {
+		return children;
+	}
+
+	return (
+		<motion.div
+			initial={{ filter: 'blur(4px)', translateY: -8, opacity: 0 }}
+			whileInView={{ filter: 'blur(0px)', translateY: 0, opacity: 1 }}
+			viewport={{ once: true }}
+			transition={{ delay, duration: 0.8 }}
+			className={className}
+		>
+			{children}
+		</motion.div>
+	);
+};
+
+demo.tsx
+import { Footer } from '@/components/ui/footer-section';
+
+export default function DemoOne() {
+	return (
+		<div className="relative flex min-h-svh flex-col">
+			<div className="min-h-screen flex items-center justify-center">
+				<h1 className='font-mono text-2xl font-bold'>Scrool Down!</h1>
+			</div>
+			<Footer />
+		</div>
+	);
+}
+
+```
+
+Install NPM dependencies:
+```bash
+motion, lucide-react
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
+
+
+
+the above code is for the footer section of the website 
+
+---------------
+
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+sign-up.tsx
+import { cn } from "@/lib/utils";
+import React, { useState, useRef, useEffect, forwardRef, useImperativeHandle, useMemo, useCallback, createContext, Children } from "react";
+// Importing class-variance-authority for the built-in button component
+import { cva, type VariantProps } from "class-variance-authority";
+// Importing icons from lucide-react
+import { ArrowRight, Mail, Gem, Lock, Eye, EyeOff, ArrowLeft, X, AlertCircle, PartyPopper, Loader } from "lucide-react";
+// Importing animation components from framer-motion
+import { AnimatePresence, motion, useInView, Variants, Transition } from "framer-motion";
+
+// --- CONFETTI LOGIC ---
+import type { ReactNode } from "react"
+import type { GlobalOptions as ConfettiGlobalOptions, CreateTypes as ConfettiInstance, Options as ConfettiOptions } from "canvas-confetti"
+import confetti from "canvas-confetti"
+
+type Api = { fire: (options?: ConfettiOptions) => void }
+export type ConfettiRef = Api | null
+const ConfettiContext = createContext<Api>({} as Api)
+
+const Confetti = forwardRef<ConfettiRef, React.ComponentPropsWithRef<"canvas"> & { options?: ConfettiOptions; globalOptions?: ConfettiGlobalOptions; manualstart?: boolean }>((props, ref) => {
+  const { options, globalOptions = { resize: true, useWorker: true }, manualstart = false, ...rest } = props
+  const instanceRef = useRef<ConfettiInstance | null>(null)
+  const canvasRef = useCallback((node: HTMLCanvasElement) => {
+    if (node !== null) {
+      if (instanceRef.current) return
+      instanceRef.current = confetti.create(node, { ...globalOptions, resize: true })
+    } else {
+      if (instanceRef.current) {
+        instanceRef.current.reset()
+        instanceRef.current = null
+      }
+    }
+  }, [globalOptions])
+  const fire = useCallback((opts = {}) => instanceRef.current?.({ ...options, ...opts }), [options])
+  const api = useMemo(() => ({ fire }), [fire])
+  useImperativeHandle(ref, () => api, [api])
+  useEffect(() => { if (!manualstart) fire() }, [manualstart, fire])
+  return <canvas ref={canvasRef} {...rest} />
+})
+Confetti.displayName = "Confetti";
+
+// --- TEXT LOOP ANIMATION COMPONENT ---
+type TextLoopProps = { children: React.ReactNode[]; className?: string; interval?: number; transition?: Transition; variants?: Variants; onIndexChange?: (index: number) => void; stopOnEnd?: boolean; };
+export function TextLoop({ children, className, interval = 2, transition = { duration: 0.3 }, variants, onIndexChange, stopOnEnd = false }: TextLoopProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const items = Children.toArray(children);
+  useEffect(() => {
+    const intervalMs = interval * 1000;
+    const timer = setInterval(() => {
+      setCurrentIndex((current) => {
+        if (stopOnEnd && current === items.length - 1) {
+          clearInterval(timer);
+          return current;
+        }
+        const next = (current + 1) % items.length;
+        onIndexChange?.(next);
+        return next;
+      });
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [items.length, interval, onIndexChange, stopOnEnd]);
+  const motionVariants: Variants = {
+    initial: { y: 20, opacity: 0 },
+    animate: { y: 0, opacity: 1 },
+    exit: { y: -20, opacity: 0 },
+  };
+  return (
+    <div className={cn('relative inline-block whitespace-nowrap', className)}>
+      <AnimatePresence mode='popLayout' initial={false}>
+        <motion.div key={currentIndex} initial='initial' animate='animate' exit='exit' transition={transition} variants={variants || motionVariants}>
+          {items[currentIndex]}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
 
-
-─────────────────────────────────────────────
-STEP 4: Add "Why AegisTrace" section to homepage
-─────────────────────────────────────────────
-
-In website/app/page.tsx, add these imports:
-  import { FeatureCard } from "@/components/ui/aegis-feature-card"
-  import { Eye, ShieldCheck, FileText } from "lucide-react"
-
-After the BackgroundPaths hero section, add:
-
-<section className="aegis-section-alt py-24 px-6">
-  <div className="max-w-5xl mx-auto">
-    <div className="text-center mb-16">
-      <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-[rgb(var(--aegis-text-muted))] mb-3">
-        Why AegisTrace
-      </p>
-      <h2 className="text-3xl sm:text-4xl font-light text-[rgb(var(--aegis-text-primary))]">
-        Built for AI engineers who care about control
-      </h2>
-    </div>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <FeatureCard
-        icon={<Eye className="w-4 h-4" />}
-        title="Complete Trace Visibility"
-        description="Every decision your agent makes — every prompt, every tool call, every reasoning step — captured with cryptographic integrity."
-        meteorCount={12}
-      />
-      <FeatureCard
-        icon={<ShieldCheck className="w-4 h-4" />}
-        title="Real-Time Anomaly Detection"
-        description="Rule-based and ML scoring flags prompt injection, data exfiltration, shell commands, and other threats the moment they appear."
-        meteorCount={12}
-      />
-      <FeatureCard
-        icon={<FileText className="w-4 h-4" />}
-        title="One-Click Compliance Reports"
-        description="Generate SOC2 and GDPR-ready audit reports instantly. Prove to insurers and clients exactly what your agent did and when."
-        meteorCount={12}
-      />
-    </div>
-  </div>
-</section>
-
-
-─────────────────────────────────────────────
-STEP 5: Build the full /features page
-─────────────────────────────────────────────
-
-Replace website/app/features/page.tsx with this:
-
-import { FeatureCard } from "@/components/ui/aegis-feature-card"
-import {
-  Eye, ShieldCheck, FileText, Zap, Lock, GitBranch,
-  BarChart2, Terminal, Globe
-} from "lucide-react"
-
-const FEATURES = [
-  {
-    icon: <Eye className="w-4 h-4" />,
-    title: "Full Cognitive Trace",
-    description: "Captures every prompt received, reasoning chain, model used, and output produced. Nothing is hidden.",
-  },
-  {
-    icon: <ShieldCheck className="w-4 h-4" />,
-    title: "ML Anomaly Detection",
-    description: "DistilBERT-based classifier trained to detect prompt injection, exfiltration, and shell injection in milliseconds.",
-  },
-  {
-    icon: <Zap className="w-4 h-4" />,
-    title: "Instant Kill Switch",
-    description: "Stop a rogue agent mid-execution with one API call or one button click in the dashboard.",
-  },
-  {
-    icon: <FileText className="w-4 h-4" />,
-    title: "Compliance Reports",
-    description: "Auto-generate SOC2, GDPR, and custom audit reports as cryptographically signed PDFs.",
-  },
-  {
-    icon: <Lock className="w-4 h-4" />,
-    title: "100% Local & Private",
-    description: "Zero telemetry. Zero cloud. Your traces never leave your machine. Perfect for regulated industries.",
-  },
-  {
-    icon: <GitBranch className="w-4 h-4" />,
-    title: "Framework Agnostic",
-    description: "Works with LangChain, AutoGen, CrewAI, and any Python-based agent via a two-line integration.",
-  },
-  {
-    icon: <BarChart2 className="w-4 h-4" />,
-    title: "Real-Time Dashboard",
-    description: "Live WebSocket feed shows every trace as it arrives. Anomalies highlighted instantly.",
-  },
-  {
-    icon: <Terminal className="w-4 h-4" />,
-    title: "Developer First",
-    description: "pip install aegistrace. Add one decorator. That is it. No YAML, no config files, no DevOps.",
-  },
-  {
-    icon: <Globe className="w-4 h-4" />,
-    title: "REST & WebSocket API",
-    description: "Query traces, set thresholds, and manage agents programmatically via a fully documented API.",
-  },
-]
-
-export default function FeaturesPage() {
+// --- BUILT-IN BLUR FADE ANIMATION COMPONENT ---
+interface BlurFadeProps { children: React.ReactNode; className?: string; variant?: { hidden: { y: number }; visible: { y: number } }; duration?: number; delay?: number; yOffset?: number; inView?: boolean; inViewMargin?: string; blur?: string; }
+function BlurFade({ children, className, variant, duration = 0.4, delay = 0, yOffset = 6, inView = true, inViewMargin = "-50px", blur = "6px" }: BlurFadeProps) {
+  const ref = useRef(null);
+  const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
+  const isInView = !inView || inViewResult;
+  const defaultVariants: Variants = {
+    hidden: { y: yOffset, opacity: 0, filter: `blur(${blur})` },
+    visible: { y: -yOffset, opacity: 1, filter: `blur(0px)` },
+  };
+  const combinedVariants = variant || defaultVariants;
   return (
-    <main className="min-h-screen aegis-page-bg">
-      <div className="max-w-5xl mx-auto px-6 py-24">
-        <div className="text-center mb-20">
-          <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-[rgb(var(--aegis-text-muted))] mb-3">
-            Everything Included
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-light text-[rgb(var(--aegis-text-primary))] mb-4">
-            Features
-          </h1>
-          <p className="text-lg text-[rgb(var(--aegis-text-muted))] max-w-xl mx-auto">
-            Every tool you need to understand and control your AI agents in production.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {FEATURES.map((feature) => (
-            <FeatureCard
-              key={feature.title}
-              icon={feature.icon}
-              title={feature.title}
-              description={feature.description}
-              meteorCount={10}
-            />
-          ))}
-        </div>
+    <motion.div ref={ref} initial="hidden" animate={isInView ? "visible" : "hidden"} exit="hidden" variants={combinedVariants} transition={{ delay: 0.04 + delay, duration, ease: "easeOut" }} className={className}>
+      {children}
+    </motion.div>
+  );
+}
+
+
+// --- BUILT-IN GLASS BUTTON COMPONENT (WITH CLICK FIX) ---
+const glassButtonVariants = cva("relative isolate all-unset cursor-pointer rounded-full transition-all", { variants: { size: { default: "text-base font-medium", sm: "text-sm font-medium", lg: "text-lg font-medium", icon: "h-10 w-10" } }, defaultVariants: { size: "default" } });
+const glassButtonTextVariants = cva("glass-button-text relative block select-none tracking-tighter", { variants: { size: { default: "px-6 py-3.5", sm: "px-4 py-2", lg: "px-8 py-4", icon: "flex h-10 w-10 items-center justify-center" } }, defaultVariants: { size: "default" } });
+export interface GlassButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof glassButtonVariants> { contentClassName?: string; }
+const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
+  ({ className, children, size, contentClassName, onClick, ...props }, ref) => {
+    const handleWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
+      const button = e.currentTarget.querySelector('button');
+      if (button && e.target !== button) button.click();
+    };
+    return (
+      <div className={cn("glass-button-wrap cursor-pointer rounded-full relative", className)} onClick={handleWrapperClick}>
+        <button className={cn("glass-button relative z-10", glassButtonVariants({ size }))} ref={ref} onClick={onClick} {...props}>
+          <span className={cn(glassButtonTextVariants({ size }), contentClassName)}>{children}</span>
+        </button>
+        <div className="glass-button-shadow rounded-full pointer-events-none"></div>
       </div>
-    </main>
-  )
-}
-
-
-─────────────────────────────────────────────
-STEP 6: Verify
-─────────────────────────────────────────────
-
-Run dev server and confirm:
-- / (homepage): 3 meteor cards appear in "Why AegisTrace" section
-- /features: 9 meteor cards in a 3-column grid
-- Meteors animate diagonally across each card
-- Cards use aegis-card-bg colours (consistent with design system)
-- Glow effect visible behind each card
-- lucide-react icons render in each card
-- No TypeScript errors
-```
-
----
-
-### After Running — Verify
-- [ ] `tailwind.config.ts` has `meteor-effect` animation + keyframes
-- [ ] `/components/ui/meteors.tsx` exists
-- [ ] `/components/ui/aegis-feature-card.tsx` exists
-- [ ] Homepage shows 3 meteor cards below hero
-- [ ] `/features` shows 9 meteor cards in a 3-column grid
-- [ ] Meteor animations play on all cards
-- [ ] No TypeScript errors
-
----
----
-
-## COMPONENT 5 — Footer (Spacious, Clean Redesign)
-
-### What This Does
-Completely replaces the old cluttered footer. The new footer is spacious and airy with clear visual hierarchy:
-
-**What was wrong with the old footer:**
-- shadcn Switch, Tooltip, Input, Textarea crammed in together
-- Dark mode toggle inside the footer (moved to Navbar instead)
-- Links had barely any vertical space between them
-- No clear separation between the newsletter and the links
-
-**What the new footer does instead:**
-- **Brand column** — logo, one-line tagline, green "zero telemetry" privacy callout, 3 social icon buttons
-- **Three link columns** — Product / Developers / Company — each with uppercase category label and `gap-3.5` between links
-- **Newsletter strip** — its own clearly bordered row with generous `py-10` breathing room, completely separate from the links
-- **Bottom bar** — one line: copyright left, Privacy / Terms / GitHub right. Nothing else.
-- Dark mode toggle **removed** from footer — it lives in the Navbar
-- No shadcn Input, Switch, Tooltip, or Textarea imports at all
-
-### Where It Goes
-`website/app/layout.tsx` — replaces old footer, appears on every page.
-
----
-
-### Prompt — Paste This Into Your AI
-
-```
-I am building a Next.js 14 website for AegisTrace. TypeScript, Tailwind CSS,
-shadcn/ui, App Router. Components in /components/ui. cn() at @/lib/utils.
-lucide-react is installed. The aegis CSS variable system is in globals.css.
-
-The old footer-section.tsx used shadcn Input, Switch, Textarea, Tooltip and 
-had a dark mode toggle. I want it completely replaced with a cleaner, more 
-spacious layout that has NO dark mode toggle (that is now in the Navbar).
-
-Do the following steps exactly:
-
-─────────────────────────────────────────────
-STEP 1: Replace /components/ui/footer-section.tsx entirely
-─────────────────────────────────────────────
-
-Delete everything in the current footer-section.tsx and replace with:
-
-"use client"
-import React, { useState } from "react"
-import Link from "next/link"
-import { Shield, Twitter, Github, Linkedin, Send, ArrowUpRight } from "lucide-react"
-
-const FOOTER_LINKS = {
-  Product: [
-    { label: "Features",  href: "/features"  },
-    { label: "Pricing",   href: "/pricing"   },
-    { label: "Changelog", href: "/changelog" },
-    { label: "Roadmap",   href: "/changelog" },
-    { label: "Status",    href: "#"          },
-  ],
-  Developers: [
-    { label: "Docs",         href: "/docs" },
-    { label: "Quick Start",  href: "/docs" },
-    { label: "API Reference",href: "/docs" },
-    { label: "GitHub",       href: "https://github.com/yourusername/aegistrace", external: true },
-    { label: "PyPI Package", href: "https://pypi.org/project/aegistrace",        external: true },
-  ],
-  Company: [
-    { label: "About",   href: "#"                           },
-    { label: "Waitlist",href: "/waitlist"                   },
-    { label: "Privacy", href: "/privacy"                    },
-    { label: "Terms",   href: "/terms"                      },
-    { label: "Contact", href: "mailto:hello@aegistrace.dev" },
-  ],
-}
-
-const SOCIAL_LINKS = [
-  { icon: Twitter,  label: "Twitter",  href: "https://twitter.com"  },
-  { icon: Github,   label: "GitHub",   href: "https://github.com/yourusername/aegistrace" },
-  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
-]
-
-export function Footerdemo() {
-  const [email, setEmail]       = useState("")
-  const [submitted, setSubmitted] = useState(false)
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email) return
-    setSubmitted(true)
-    setEmail("")
+    );
   }
+);
+GlassButton.displayName = "GlassButton";
 
-  return (
-    <footer className="border-t border-[rgb(var(--aegis-bg-border))] bg-[rgb(var(--aegis-bg-primary))]">
-      <div className="max-w-5xl mx-auto px-6">
 
-        {/* ── Main columns ── */}
-        <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+// --- THEME-AWARE SVG GRADIENT BACKGROUND WITH SUBTLE ANIMATION ---
+const GradientBackground = () => (
+    <>
+        <style>
+            {` @keyframes float1 { 0% { transform: translate(0, 0); } 50% { transform: translate(-10px, 10px); } 100% { transform: translate(0, 0); } } @keyframes float2 { 0% { transform: translate(0, 0); } 50% { transform: translate(10px, -10px); } 100% { transform: translate(0, 0); } } `}
+        </style>
+        <svg width="100%" height="100%" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" className="absolute top-0 left-0 w-full h-full">
+            <defs>
+                <linearGradient id="rev_grad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style={{stopColor: 'var(--color-primary)', stopOpacity:0.8}} /><stop offset="100%" style={{stopColor: 'var(--color-chart-3)', stopOpacity:0.6}} /></linearGradient>
+                <linearGradient id="rev_grad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style={{stopColor: 'var(--color-chart-4)', stopOpacity:0.9}} /><stop offset="50%" style={{stopColor: 'var(--color-secondary)', stopOpacity:0.7}} /><stop offset="100%" style={{stopColor: 'var(--color-chart-1)', stopOpacity:0.6}} /></linearGradient>
+                <radialGradient id="rev_grad3" cx="50%" cy="50%" r="50%"><stop offset="0%" style={{stopColor: 'var(--color-destructive)', stopOpacity:0.8}} /><stop offset="100%" style={{stopColor: 'var(--color-chart-5)', stopOpacity:0.4}} /></radialGradient>
+                <filter id="rev_blur1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="35"/></filter>
+                <filter id="rev_blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="25"/></filter>
+                <filter id="rev_blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="45"/></filter>
+            </defs>
+            <g style={{ animation: 'float1 20s ease-in-out infinite' }}>
+                <ellipse cx="200" cy="500" rx="250" ry="180" fill="url(#rev_grad1)" filter="url(#rev_blur1)" transform="rotate(-30 200 500)"/>
+                <rect x="500" y="100" width="300" height="250" rx="80" fill="url(#rev_grad2)" filter="url(#rev_blur2)" transform="rotate(15 650 225)"/>
+            </g>
+            <g style={{ animation: 'float2 25s ease-in-out infinite' }}>
+                <circle cx="650" cy="450" r="150" fill="url(#rev_grad3)" filter="url(#rev_blur3)" opacity="0.7"/>
+                <ellipse cx="50" cy="150" rx="180" ry="120" fill="var(--color-accent)" filter="url(#rev_blur2)" opacity="0.8"/>
+            </g>
+        </svg>
+    </>
+);
 
-          {/* Brand column */}
-          <div className="flex flex-col gap-6">
-            <Link href="/" className="flex items-center gap-2.5 w-fit">
-              <div className="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center shadow-md shadow-violet-600/30">
-                <Shield className="w-4 h-4 text-white" strokeWidth={2.5} />
-              </div>
-              <span className="font-semibold text-[15px] tracking-tight text-[rgb(var(--aegis-text-primary))]">
-                Aegis<span className="text-violet-500">Trace</span>
-              </span>
-            </Link>
 
-            <p className="text-[13.5px] text-[rgb(var(--aegis-text-muted))] leading-relaxed max-w-[200px]">
-              Local AI agent observability. Zero cloud. Full control.
-            </p>
+// --- CHILD COMPONENTS ---
+const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => ( <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" className="w-6 h-6"> <g fillRule="evenodd" fill="none"> <g fillRule="nonzero" transform="translate(3, 2)"> <path fill="#4285F4" d="M57.8123233,30.1515267 C57.8123233,27.7263183 57.6155321,25.9565533 57.1896408,24.1212666 L29.4960833,24.1212666 L29.4960833,35.0674653 L45.7515771,35.0674653 C45.4239683,37.7877475 43.6542033,41.8844383 39.7213169,44.6372555 L39.6661883,45.0037254 L48.4223791,51.7870338 L49.0290201,51.8475849 C54.6004021,46.7020943 57.8123233,39.1313952 57.8123233,30.1515267"></path> <path fill="#34A853" d="M29.4960833,58.9921667 C37.4599129,58.9921667 44.1456164,56.3701671 49.0290201,51.8475849 L39.7213169,44.6372555 C37.2305867,46.3742596 33.887622,47.5868638 29.4960833,47.5868638 C21.6960582,47.5868638 15.0758763,42.4415991 12.7159637,35.3297782 L12.3700541,35.3591501 L3.26524241,42.4054492 L3.14617358,42.736447 C7.9965904,52.3717589 17.959737,58.9921667 29.4960833,58.9921667"></path> <path fill="#FBBC05" d="M12.7159637,35.3297782 C12.0932812,33.4944915 11.7329116,31.5279353 11.7329116,29.4960833 C11.7329116,27.4640054 12.0932812,25.4976752 12.6832029,23.6623884 L12.6667095,23.2715173 L3.44779955,16.1120237 L3.14617358,16.2554937 C1.14708246,20.2539019 0,24.7439491 0,29.4960833 C0,34.2482175 1.14708246,38.7380388 3.14617358,42.736447 L12.7159637,35.3297782"></path> <path fill="#EB4335" d="M29.4960833,11.4050769 C35.0347044,11.4050769 38.7707997,13.7975244 40.9011602,15.7968415 L49.2255853,7.66898166 C44.1130815,2.91684746 37.4599129,0 29.4960833,0 C17.959737,0 7.9965904,6.62018183 3.14617358,16.2554937 L12.6832029,23.6623884 C15.0758763,16.5505675 21.6960582,11.4050769 29.4960833,11.4050769"></path> </g> </g></svg> );
+const GitHubIcon = (props: React.SVGProps<SVGSVGElement>) => ( <svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" className="w-6 h-6"> <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/> </svg> );
 
-            {/* Privacy callout */}
-            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] w-fit">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-              <span className="text-[11.5px] text-[rgb(var(--aegis-text-muted))]">
-                Zero telemetry. Your data stays local.
-              </span>
-            </div>
+const modalSteps = [
+    { message: "Signing you up...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
+    { message: "Onboarding you...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
+    { message: "Finalizing...", icon: <Loader className="w-12 h-12 text-primary animate-spin" /> },
+    { message: "Welcome Aboard!", icon: <PartyPopper className="w-12 h-12 text-green-500" /> }
+];
+const TEXT_LOOP_INTERVAL = 1.5;
 
-            {/* Social icons */}
-            <div className="flex items-center gap-3">
-              {SOCIAL_LINKS.map(({ icon: Icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] hover:border-violet-500/40 transition-all duration-150"
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                </a>
-              ))}
-            </div>
-          </div>
+const DefaultLogo = () => ( <div className="bg-primary text-primary-foreground rounded-md p-1.5"> <Gem className="h-4 w-4" /> </div> );
 
-          {/* Three link columns */}
-          {Object.entries(FOOTER_LINKS).map(([category, links]) => (
-            <div key={category} className="flex flex-col gap-5">
-              <p className="text-[11.5px] font-semibold tracking-[0.12em] uppercase text-[rgb(var(--aegis-text-muted))]">
-                {category}
-              </p>
-              <ul className="flex flex-col gap-3.5">
-                {links.map(link => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      target={"external" in link && link.external ? "_blank" : undefined}
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-[13.5px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors duration-150 w-fit group"
-                    >
-                      {link.label}
-                      {"external" in link && link.external && (
-                        <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-60 transition-opacity -translate-y-px" />
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* ── Newsletter strip (its own clearly separated row) ── */}
-        <div className="py-10 border-t border-[rgb(var(--aegis-bg-border))]">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div>
-              <p className="text-[14px] font-medium text-[rgb(var(--aegis-text-primary))] mb-1">
-                Stay in the loop
-              </p>
-              <p className="text-[13px] text-[rgb(var(--aegis-text-muted))]">
-                Get notified when we ship new features or release updates.
-              </p>
-            </div>
-            {submitted ? (
-              <div className="flex items-center gap-2 text-emerald-400 text-[13.5px] font-medium">
-                <div className="w-4 h-4 rounded-full bg-emerald-400/20 flex items-center justify-center">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                </div>
-                You are on the list — thanks!
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full sm:w-auto">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  required
-                  className="flex-1 sm:w-64 h-9 px-3.5 rounded-lg text-[13.5px] text-[rgb(var(--aegis-text-primary))] placeholder:text-[rgb(var(--aegis-text-muted))] bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] focus:outline-none focus:border-violet-500/60 transition-colors"
-                />
-                <button
-                  type="submit"
-                  className="h-9 px-4 rounded-lg text-[13px] font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors flex items-center gap-1.5 shrink-0"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Subscribe
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-
-        {/* ── Bottom bar ── */}
-        <div className="py-6 border-t border-[rgb(var(--aegis-bg-border))] flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[12px] text-[rgb(var(--aegis-text-muted))]">
-            © 2026 AegisTrace. All rights reserved. Built for AI engineers.
-          </p>
-          <div className="flex items-center gap-4">
-            <Link href="/privacy" className="text-[12px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors">
-              Privacy
-            </Link>
-            <Link href="/terms" className="text-[12px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors">
-              Terms
-            </Link>
-            <a
-              href="https://github.com/yourusername/aegistrace"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-[12px] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] transition-colors"
-            >
-              <Github className="w-3 h-3" />
-              Open Source
-            </a>
-          </div>
-        </div>
-
-      </div>
-    </footer>
-  )
+// --- MAIN COMPONENT ---
+interface AuthComponentProps {
+  logo?: React.ReactNode;
+  brandName?: string;
 }
 
+export const AuthComponent = ({ logo = <DefaultLogo />, brandName = "EaseMize" }: AuthComponentProps) => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [authStep, setAuthStep] = useState("email");
+  const [modalStatus, setModalStatus] = useState<'closed' | 'loading' | 'error' | 'success'>('closed');
+  const [modalErrorMessage, setModalErrorMessage] = useState('');
+  const confettiRef = useRef<ConfettiRef>(null);
 
-─────────────────────────────────────────────
-STEP 2: Update layout.tsx
-─────────────────────────────────────────────
+  const isEmailValid = /\S+@\S+\.\S+/.test(email);
+  const isPasswordValid = password.length >= 6;
+  const isConfirmPasswordValid = confirmPassword.length >= 6;
+  
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordInputRef = useRef<HTMLInputElement>(null);
+  
+  const fireSideCanons = () => {
+    const fire = confettiRef.current?.fire;
+    if (fire) {
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+        const particleCount = 50;
+        fire({ ...defaults, particleCount, origin: { x: 0, y: 1 }, angle: 60 });
+        fire({ ...defaults, particleCount, origin: { x: 1, y: 1 }, angle: 120 });
+    }
+  };
 
-Open website/app/layout.tsx:
-- Add: import { Footerdemo } from "@/components/ui/footer-section"
-- Remove ALL old shadcn-only imports (Input, Label, Switch, Textarea, 
-  TooltipProvider etc.) that were only used in the old footer
-- Final body must be:
+  const handleFinalSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (modalStatus !== 'closed' || authStep !== 'confirmPassword') return;
 
-<body className="aegis-page-bg antialiased">
-  <Navbar />
-  {children}
-  <Footerdemo />
-</body>
+    if (password !== confirmPassword) {
+        setModalErrorMessage("Passwords do not match!");
+        setModalStatus('error');
+    } else {
+        setModalStatus('loading');
+        const loadingStepsCount = modalSteps.length - 1;
+        const totalDuration = loadingStepsCount * TEXT_LOOP_INTERVAL * 1000;
+        setTimeout(() => {
+            fireSideCanons();
+            setModalStatus('success');
+        }, totalDuration);
+    }
+  };
+
+  const handleProgressStep = () => {
+    if (authStep === 'email') {
+        if (isEmailValid) setAuthStep("password");
+    } else if (authStep === 'password') {
+        if (isPasswordValid) setAuthStep("confirmPassword");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        handleProgressStep();
+    }
+  };
+
+  const handleGoBack = () => {
+    if (authStep === 'confirmPassword') {
+        setAuthStep('password');
+        setConfirmPassword('');
+    }
+    else if (authStep === 'password') setAuthStep('email');
+  };
+
+  const closeModal = () => {
+    setModalStatus('closed');
+    setModalErrorMessage('');
+  };
+
+useEffect(() => {
+    if (authStep === 'password') setTimeout(() => passwordInputRef.current?.focus(), 500);
+    else if (authStep === 'confirmPassword') setTimeout(() => confirmPasswordInputRef.current?.focus(), 500);
+}, [authStep]);
+
+useEffect(() => {
+    if (modalStatus === 'success') {
+        fireSideCanons();
+    }
+}, [modalStatus]);
+  
+  const Modal = () => (
+    <AnimatePresence>
+        {modalStatus !== 'closed' && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+                <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative bg-card/80 border-4 border-border rounded-2xl p-8 w-full max-w-sm flex flex-col items-center gap-4 mx-2">
+                    {(modalStatus === 'error' || modalStatus === 'success') && <button onClick={closeModal} className="absolute top-2 right-2 p-1 text-muted-foreground hover:text-foreground transition-colors"><X className="w-5 h-5" /></button>}
+                    {modalStatus === 'error' && <>
+                        <AlertCircle className="w-12 h-12 text-destructive" />
+                        <p className="text-lg font-medium text-foreground">{modalErrorMessage}</p>
+                        <GlassButton onClick={closeModal} size="sm" className="mt-4">Try Again</GlassButton>
+                    </>}
+                    {modalStatus === 'loading' && 
+                        <TextLoop interval={TEXT_LOOP_INTERVAL} stopOnEnd={true}>
+                            {modalSteps.slice(0, -1).map((step, i) => 
+                                <div key={i} className="flex flex-col items-center gap-4">
+                                    {step.icon}
+                                    <p className="text-lg font-medium text-foreground">{step.message}</p>
+                                </div>
+                            )}
+                        </TextLoop>
+                    }
+                    {modalStatus === 'success' &&
+                        <div className="flex flex-col items-center gap-4">
+                            {modalSteps[modalSteps.length - 1].icon}
+                            <p className="text-lg font-medium text-foreground">{modalSteps[modalSteps.length - 1].message}</p>
+                        </div>
+                    }
+                </motion.div>
+            </motion.div>
+        )}
+    </AnimatePresence>
+  );
+
+  return (
+    <div className="bg-background min-h-screen w-screen flex flex-col">
+        <style>{`
+            input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none !important; } input[type="password"]::-webkit-credentials-auto-fill-button, input[type="password"]::-webkit-strong-password-auto-fill-button { display: none !important; } input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active { -webkit-box-shadow: 0 0 0 30px transparent inset !important; -webkit-text-fill-color: var(--foreground) !important; background-color: transparent !important; background-clip: content-box !important; transition: background-color 5000s ease-in-out 0s !important; color: var(--foreground) !important; caret-color: var(--foreground) !important; } input:autofill { background-color: transparent !important; background-clip: content-box !important; -webkit-text-fill-color: var(--foreground) !important; color: var(--foreground) !important; } input:-internal-autofill-selected { background-color: transparent !important; background-image: none !important; color: var(--foreground) !important; -webkit-text-fill-color: var(--foreground) !important; } input:-webkit-autofill::first-line { color: var(--foreground) !important; -webkit-text-fill-color: var(--foreground) !important; }
+            @property --angle-1 { syntax: "<angle>"; inherits: false; initial-value: -75deg; } @property --angle-2 { syntax: "<angle>"; inherits: false; initial-value: -45deg; }
+            .glass-button-wrap { --anim-time: 400ms; --anim-ease: cubic-bezier(0.25, 1, 0.5, 1); --border-width: clamp(1px, 0.0625em, 4px); position: relative; z-index: 2; transform-style: preserve-3d; transition: transform var(--anim-time) var(--anim-ease); } .glass-button-wrap:has(.glass-button:active) { transform: rotateX(25deg); } .glass-button-shadow { --shadow-cutoff-fix: 2em; position: absolute; width: calc(100% + var(--shadow-cutoff-fix)); height: calc(100% + var(--shadow-cutoff-fix)); top: calc(0% - var(--shadow-cutoff-fix) / 2); left: calc(0% - var(--shadow-cutoff-fix) / 2); filter: blur(clamp(2px, 0.125em, 12px)); transition: filter var(--anim-time) var(--anim-ease); pointer-events: none; z-index: 0; } .glass-button-shadow::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: linear-gradient(180deg, oklch(from var(--foreground) l c h / 20%), oklch(from var(--foreground) l c h / 10%)); width: calc(100% - var(--shadow-cutoff-fix) - 0.25em); height: calc(100% - var(--shadow-cutoff-fix) - 0.25em); top: calc(var(--shadow-cutoff-fix) - 0.5em); left: calc(var(--shadow-cutoff-fix) - 0.875em); padding: 0.125em; box-sizing: border-box; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; transition: all var(--anim-time) var(--anim-ease); opacity: 1; }
+            .glass-button { -webkit-tap-highlight-color: transparent; backdrop-filter: blur(clamp(1px, 0.125em, 4px)); transition: all var(--anim-time) var(--anim-ease); background: linear-gradient(-75deg, oklch(from var(--background) l c h / 5%), oklch(from var(--background) l c h / 20%), oklch(from var(--background) l c h / 5%)); box-shadow: inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%), inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%), 0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%), 0 0 0.1em 0.25em inset oklch(from var(--background) l c h / 20%), 0 0 0 0 oklch(from var(--background) l c h); } .glass-button:hover { transform: scale(0.975); backdrop-filter: blur(0.01em); box-shadow: inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%), inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%), 0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%), 0 0 0.05em 0.1em inset oklch(from var(--background) l c h / 50%), 0 0 0 0 oklch(from var(--background) l c h); } .glass-button-text { color: oklch(from var(--foreground) l c h / 90%); text-shadow: 0em 0.25em 0.05em oklch(from var(--foreground) l c h / 10%); transition: all var(--anim-time) var(--anim-ease); } .glass-button:hover .glass-button-text { text-shadow: 0.025em 0.025em 0.025em oklch(from var(--foreground) l c h / 12%); } .glass-button-text::after { content: ""; display: block; position: absolute; width: calc(100% - var(--border-width)); height: calc(100% - var(--border-width)); top: calc(0% + var(--border-width) / 2); left: calc(0% + var(--border-width) / 2); box-sizing: border-box; border-radius: 9999px; overflow: clip; background: linear-gradient(var(--angle-2), transparent 0%, oklch(from var(--background) l c h / 50%) 40% 50%, transparent 55%); z-index: 3; mix-blend-mode: screen; pointer-events: none; background-size: 200% 200%; background-position: 0% 50%; transition: background-position calc(var(--anim-time) * 1.25) var(--anim-ease), --angle-2 calc(var(--anim-time) * 1.25) var(--anim-ease); } .glass-button:hover .glass-button-text::after { background-position: 25% 50%; } .glass-button:active .glass-button-text::after { background-position: 50% 15%; --angle-2: -15deg; } .glass-button::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 9999px; width: calc(100% + var(--border-width)); height: calc(100% + var(--border-width)); top: calc(0% - var(--border-width) / 2); left: calc(0% - var(--border-width) / 2); padding: var(--border-width); box-sizing: border-box; background: conic-gradient(from var(--angle-1) at 50% 50%, oklch(from var(--foreground) l c h / 50%) 0%, transparent 5% 40%, oklch(from var(--foreground) l c h / 50%) 50%, transparent 60% 95%, oklch(from var(--foreground) l c h / 50%) 100%), linear-gradient(180deg, oklch(from var(--background) l c h / 50%), oklch(from var(--background) l c h / 50%)); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; transition: all var(--anim-time) var(--anim-ease), --angle-1 500ms ease; box-shadow: inset 0 0 0 calc(var(--border-width) / 2) oklch(from var(--background) l c h / 50%); pointer-events: none; } .glass-button:hover::after { --angle-1: -125deg; } .glass-button:active::after { --angle-1: -75deg; } .glass-button-wrap:has(.glass-button:hover) .glass-button-shadow { filter: blur(clamp(2px, 0.0625em, 6px)); } .glass-button-wrap:has(.glass-button:hover) .glass-button-shadow::after { top: calc(var(--shadow-cutoff-fix) - 0.875em); opacity: 1; } .glass-button-wrap:has(.glass-button:active) .glass-button-shadow { filter: blur(clamp(2px, 0.125em, 12px)); } .glass-button-wrap:has(.glass-button:active) .glass-button-shadow::after { top: calc(var(--shadow-cutoff-fix) - 0.5em); opacity: 0.75; } .glass-button-wrap:has(.glass-button:active) .glass-button-text { text-shadow: 0.025em 0.25em 0.05em oklch(from var(--foreground) l c h / 12%); } .glass-button-wrap:has(.glass-button:active) .glass-button { box-shadow: inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%), inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%), 0 0.125em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%), 0 0 0.1em 0.25em inset oklch(from var(--background) l c h / 20%), 0 0.225em 0.05em 0 oklch(from var(--foreground) l c h / 5%), 0 0.25em 0 0 oklch(from var(--background) l c h / 75%), inset 0 0.25em 0.05em 0 oklch(from var(--foreground) l c h / 15%); } @media (hover: none) and (pointer: coarse) { .glass-button::after, .glass-button:hover::after, .glass-button:active::after { --angle-1: -75deg; } .glass-button .glass-button-text::after, .glass-button:active .glass-button-text::after { --angle-2: -45deg; } }
+            .glass-input-wrap { position: relative; z-index: 2; transform-style: preserve-3d; border-radius: 9999px; } .glass-input { display: flex; position: relative; width: 100%; align-items: center; gap: 0.5rem; border-radius: 9999px; padding: 0.25rem; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(clamp(1px, 0.125em, 4px)); transition: all 400ms cubic-bezier(0.25, 1, 0.5, 1); background: linear-gradient(-75deg, oklch(from var(--background) l c h / 5%), oklch(from var(--background) l c h / 20%), oklch(from var(--background) l c h / 5%)); box-shadow: inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%), inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%), 0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%), 0 0 0.1em 0.25em inset oklch(from var(--background) l c h / 20%), 0 0 0 0 oklch(from var(--background) l c h); } .glass-input-wrap:focus-within .glass-input { backdrop-filter: blur(0.01em); box-shadow: inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%), inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%), 0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%), 0 0 0.05em 0.1em inset oklch(from var(--background) l c h / 50%), 0 0 0 0 oklch(from var(--background) l c h); } .glass-input::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 9999px; width: calc(100% + clamp(1px, 0.0625em, 4px)); height: calc(100% + clamp(1px, 0.0625em, 4px)); top: calc(0% - clamp(1px, 0.0625em, 4px) / 2); left: calc(0% - clamp(1px, 0.0625em, 4px) / 2); padding: clamp(1px, 0.0625em, 4px); box-sizing: border-box; background: conic-gradient(from var(--angle-1) at 50% 50%, oklch(from var(--foreground) l c h / 50%) 0%, transparent 5% 40%, oklch(from var(--foreground) l c h / 50%) 50%, transparent 60% 95%, oklch(from var(--foreground) l c h / 50%) 100%), linear-gradient(180deg, oklch(from var(--background) l c h / 50%), oklch(from var(--background) l c h / 50%)); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; transition: all 400ms cubic-bezier(0.25, 1, 0.5, 1), --angle-1 500ms ease; box-shadow: inset 0 0 0 calc(clamp(1px, 0.0625em, 4px) / 2) oklch(from var(--background) l c h / 50%); pointer-events: none; } .glass-input-wrap:focus-within .glass-input::after { --angle-1: -125deg; } .glass-input-text-area { position: absolute; inset: 0; border-radius: 9999px; pointer-events: none; } .glass-input-text-area::after { content: ""; display: block; position: absolute; width: calc(100% - clamp(1px, 0.0625em, 4px)); height: calc(100% - clamp(1px, 0.0625em, 4px)); top: calc(0% + clamp(1px, 0.0625em, 4px) / 2); left: calc(0% + clamp(1px, 0.0625em, 4px) / 2); box-sizing: border-box; border-radius: 9999px; overflow: clip; background: linear-gradient(var(--angle-2), transparent 0%, oklch(from var(--background) l c h / 50%) 40% 50%, transparent 55%); z-index: 3; mix-blend-mode: screen; pointer-events: none; background-size: 200% 200%; background-position: 0% 50%; transition: background-position calc(400ms * 1.25) cubic-bezier(0.25, 1, 0.5, 1), --angle-2 calc(400ms * 1.25) cubic-bezier(0.25, 1, 0.5, 1); } .glass-input-wrap:focus-within .glass-input-text-area::after { background-position: 25% 50%; }
+        `}</style>
+
+        <Confetti ref={confettiRef} manualstart className="fixed top-0 left-0 w-full h-full pointer-events-none z-[999]" />
+        <Modal />
+
+        <div className={cn( "fixed top-4 left-4 z-20 flex items-center gap-2", "md:left-1/2 md:-translate-x-1/2" )}>
+            {logo}
+            <h1 className="text-base font-bold text-foreground">{brandName}</h1>
+        </div>
+
+        <div className={cn("flex w-full flex-1 h-full items-center justify-center bg-card", "relative overflow-hidden")}>
+            <div className="absolute inset-0 z-0"><GradientBackground /></div>
+            <fieldset disabled={modalStatus !== 'closed'} className="relative z-10 flex flex-col items-center gap-8 w-[280px] mx-auto p-4">
+                <AnimatePresence mode="wait">
+                    {authStep === "email" && <motion.div key="email-content" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="w-full flex flex-col items-center gap-4">
+                        <BlurFade delay={0.25 * 1} className="w-full"><div className="text-center"><p className="font-serif font-light text-4xl sm:text-5xl md:text-6xl tracking-tight text-foreground whitespace-nowrap">Get started with Us</p></div></BlurFade>
+                        <BlurFade delay={0.25 * 2}><p className="text-sm font-medium text-muted-foreground">Continue with</p></BlurFade>
+                        <BlurFade delay={0.25 * 3}><div className="flex items-center justify-center gap-4 w-full">
+                            <GlassButton contentClassName="flex items-center justify-center gap-2" size="sm"><GoogleIcon /><span className="font-semibold text-foreground">Google</span></GlassButton>
+                            <GlassButton contentClassName="flex items-center justify-center gap-2" size="sm"><GitHubIcon /><span className="font-semibold text-foreground">GitHub</span></GlassButton>
+                        </div></BlurFade>
+                        <BlurFade delay={0.25 * 4} className="w-[300px]"><div className="flex items-center w-full gap-2 py-2"><hr className="w-full border-border"/><span className="text-xs font-semibold text-muted-foreground">OR</span><hr className="w-full border-border"/></div></BlurFade>
+                    </motion.div>}
+                    {authStep === "password" && <motion.div key="password-title" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="w-full flex flex-col items-center text-center gap-4">
+                        <BlurFade delay={0} className="w-full"><div className="text-center"><p className="font-serif font-light text-4xl sm:text-5xl tracking-tight text-foreground whitespace-nowrap">Create your password</p></div></BlurFade>
+                        <BlurFade delay={0.25 * 1}><p className="text-sm font-medium text-muted-foreground">Your password must be at least 6 characters long.</p></BlurFade>
+                    </motion.div>}
+                     {authStep === "confirmPassword" && <motion.div key="confirm-title" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="w-full flex flex-col items-center text-center gap-4">
+                         <BlurFade delay={0} className="w-full"><div className="text-center"><p className="font-serif font-light text-4xl sm:text-5xl tracking-tight text-foreground whitespace-nowrap">One Last Step</p></div></BlurFade>
+                         <BlurFade delay={0.25 * 1}><p className="text-sm font-medium text-muted-foreground">Confirm your password to continue</p></BlurFade>
+                    </motion.div>}
+                </AnimatePresence>
+                
+                <form onSubmit={handleFinalSubmit} className="w-[300px] space-y-6">
+                     <AnimatePresence>
+                        {authStep !== 'confirmPassword' && <motion.div key="email-password-fields" exit={{ opacity: 0, filter: 'blur(4px)' }} transition={{ duration: 0.3, ease: "easeOut" }} className="w-full space-y-6">
+                            <BlurFade delay={authStep === 'email' ? 0.25 * 5 : 0} inView={true} className="w-full">
+                                <div className="relative w-full">
+                                    <AnimatePresence>
+                                        {authStep === "password" && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, delay: 0.4 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Email</label></motion.div>}
+                                    </AnimatePresence>
+                                    <div className="glass-input-wrap w-full"><div className="glass-input">
+                                        <span className="glass-input-text-area"></span>
+                                        <div className={cn( "relative z-10 flex-shrink-0 flex items-center justify-center overflow-hidden transition-all duration-300 ease-in-out", email.length > 20 && authStep === 'email' ? "w-0 px-0" : "w-10 pl-2" )}><Mail className="h-5 w-5 text-foreground/80 flex-shrink-0" /></div>
+                                        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={handleKeyDown} className={cn("relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none transition-[padding-right] duration-300 ease-in-out delay-300", isEmailValid && authStep === 'email' ? "pr-2" : "pr-0")} />
+                                        <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isEmailValid && authStep === 'email' ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Continue with email" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                    </div></div>
+                                </div>
+                            </BlurFade>
+                            <AnimatePresence>
+                                {authStep === "password" && <BlurFade key="password-field" className="w-full">
+                                    <div className="relative w-full">
+                                        <AnimatePresence>
+                                            {password.length > 0 && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Password</label></motion.div>}
+                                        </AnimatePresence>
+                                        <div className="glass-input-wrap w-full"><div className="glass-input">
+                                            <span className="glass-input-text-area"></span>
+                                            <div className="relative z-10 flex-shrink-0 flex items-center justify-center w-10 pl-2">
+                                                {isPasswordValid ? <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPassword(!showPassword)} className="text-foreground/80 hover:text-foreground transition-colors p-2 rounded-full">{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button> : <Lock className="h-5 w-5 text-foreground/80 flex-shrink-0" />}
+                                            </div>
+                                            <input ref={passwordInputRef} type={showPassword ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleKeyDown} className="relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none" />
+                                            <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isPasswordValid ? "w-10 pr-1" : "w-0" )}><GlassButton type="button" onClick={handleProgressStep} size="icon" aria-label="Submit password" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                        </div></div>
+                                    </div>
+                                    <BlurFade inView delay={0.2}><button type="button" onClick={handleGoBack} className="mt-4 flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"><ArrowLeft className="w-4 h-4" /> Go back</button></BlurFade>
+                                </BlurFade>}
+                            </AnimatePresence>
+                        </motion.div>}
+                    </AnimatePresence>
+                    <AnimatePresence>
+                        {authStep === 'confirmPassword' && <BlurFade key="confirm-password-field" className="w-full">
+                            <div className="relative w-full">
+                                <AnimatePresence>
+                                    {confirmPassword.length > 0 && <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }} className="absolute -top-6 left-4 z-10"><label className="text-xs text-muted-foreground font-semibold">Confirm Password</label></motion.div>}
+                                </AnimatePresence>
+                                <div className="glass-input-wrap w-[300px]"><div className="glass-input">
+                                    <span className="glass-input-text-area"></span>
+                                    <div className="relative z-10 flex-shrink-0 flex items-center justify-center w-10 pl-2">
+                                        {isConfirmPasswordValid ? <button type="button" aria-label="Toggle confirm password visibility" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="text-foreground/80 hover:text-foreground transition-colors p-2 rounded-full">{showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button> : <Lock className="h-5 w-5 text-foreground/80 flex-shrink-0" />}
+                                    </div>
+                                    <input ref={confirmPasswordInputRef} type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="relative z-10 h-full w-0 flex-grow bg-transparent text-foreground placeholder:text-foreground/60 focus:outline-none" />
+                                    <div className={cn( "relative z-10 flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out", isConfirmPasswordValid ? "w-10 pr-1" : "w-0" )}><GlassButton type="submit" size="icon" aria-label="Finish sign-up" contentClassName="text-foreground/80 hover:text-foreground"><ArrowRight className="w-5 h-5" /></GlassButton></div>
+                                </div></div>
+                            </div>
+                            <BlurFade inView delay={0.2}><button type="button" onClick={handleGoBack} className="mt-4 flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"><ArrowLeft className="w-4 h-4" /> Go back</button></BlurFade>
+                        </BlurFade>}
+                    </AnimatePresence>
+                </form>
+            </fieldset>
+        </div>
+    </div>
+  );
+};
+
+demo.tsx
+import { AuthComponent } from "@/components/ui/sign-up";
+
+// A simple placeholder logo for demonstration
+const CustomLogo = () => (
+  <div className="bg-blue-500 text-white rounded-md p-1.5">
+    <svg 
+      className="h-4 w-4" 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round"
+    >
+      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+    </svg>
+  </div>
+);
 
 
-─────────────────────────────────────────────
-STEP 3: Verify
-─────────────────────────────────────────────
-
-Run dev server and confirm:
-- Footer appears at the bottom of EVERY page
-- Brand column: logo + tagline + green privacy callout + 3 social icons
-- Three link columns: Product | Developers | Company
-- Each column has uppercase label and gap-3.5 between every link
-- Newsletter strip is its own clearly bordered row (py-10)
-- Bottom bar: copyright left — Privacy / Terms / Open Source right
-- External links show ArrowUpRight on hover
-- Submit shows success message
-- NO dark mode toggle anywhere in the footer
-- Mobile: all columns stack to single column
-- No unused shadcn imports in layout.tsx
-- No TypeScript errors
+export default function CustomAuthDemo() {
+  return (
+    <AuthComponent 
+      logo={<CustomLogo />} 
+      brandName="MyWebApp" 
+    />
+  );
+}
 ```
 
----
-
-### After Running — Verify
-- [ ] `/components/ui/footer-section.tsx` fully replaced
-- [ ] Brand column has logo + tagline + privacy callout + socials
-- [ ] Three link columns with uppercase category labels
-- [ ] `gap-3.5` between each link (generous, not cramped)
-- [ ] Newsletter strip has its own `py-10` bordered row
-- [ ] Bottom bar is clean and minimal
-- [ ] No dark mode toggle in footer
-- [ ] Mobile stacks cleanly to single column
-- [ ] No unused imports in `layout.tsx`
-- [ ] No TypeScript errors
-
----
----
-
-## Final Check — Complete Site
-
-After running all 5 prompts in order, verify the full site:
-
-```
-✅ Every section has its own dedicated URL
-   / · /features · /pricing · /docs · /waitlist · /changelog · /privacy · /terms
-
-✅ All pages share identical aegis-page-bg background in dark AND light mode
-
-✅ EVERY PAGE — Navbar
-   - Transparent at top → frosted glass on scroll
-   - Logo: violet shield + AegisTrace branding
-   - Active link highlighted violet
-   - Animated hamburger ↔ X on mobile (portal menu)
-   - "Get Early Access" links to /waitlist
-
-✅ / — Homepage
-   - BackgroundPaths hero: "Know What Your Agent Did" (letter-by-letter)
-   - "Why AegisTrace" section: 3 meteor feature cards
-
-✅ /features
-   - 9 feature cards in a 3-column grid with meteor animations
-
-✅ /pricing
-   - WebGL animated ring shader in background
-   - 3 frosted-glass cards: Free · Pro · Business (real AegisTrace prices)
-   - Pro card elevated with cyan ring + "Most Popular" badge
-   - RippleButton on every CTA
-
-✅ EVERY PAGE — Footer
-   - Brand: logo + tagline + privacy callout + social icons
-   - 3 link columns: Product | Developers | Company
-   - Generous spacing between every link (gap-3.5)
-   - Newsletter strip in its own clearly bordered row
-   - Bottom bar: copyright + Privacy / Terms / GitHub — nothing else
-   - No dark mode toggle, no Switch, no Tooltip clutter
-   - Clean and spacious on mobile
-
-✅ No TypeScript errors
-✅ No console errors
+Install NPM dependencies:
+```bash
+lucide-react, framer-motion, canvas-confetti, class-variance-authority
 ```
 
----
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
 
-## Complete File Map
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
 
-```
-website/
-├── app/
-│   ├── layout.tsx              ← Navbar + Footerdemo in body
-│   ├── globals.css             ← aegis CSS variables + meteor keyframes
-│   ├── page.tsx                ← Hero (BackgroundPaths) + Why section (meteor cards)
-│   ├── features/page.tsx       ← 9 feature meteor cards
-│   ├── pricing/page.tsx        ← WebGL shader + 3 glassy pricing cards
-│   ├── docs/page.tsx           ← Placeholder
-│   ├── waitlist/page.tsx       ← Placeholder
-│   ├── changelog/page.tsx      ← Placeholder
-│   ├── privacy/page.tsx        ← Placeholder
-│   └── terms/page.tsx          ← Placeholder
-│
-└── components/ui/
-    ├── use-scroll.tsx                 ← Nav dep: scroll position hook
-    ├── menu-toggle-icon.tsx           ← Nav dep: animated hamburger SVG
-    ├── navbar.tsx                     ← Component 1: sticky nav
-    ├── background-paths.tsx           ← Component 2: animated SVG hero
-    ├── multi-type-ripple-buttons.tsx  ← Pricing dep: ripple CTA buttons
-    ├── aegis-pricing.tsx              ← Component 3: WebGL + glassy cards
-    ├── meteors.tsx                    ← Cards dep: shooting star effect
-    ├── aegis-feature-card.tsx         ← Component 4: meteor feature cards
-    ├── footer-section.tsx             ← Component 5: spacious footer
-    └── button.tsx                     ← Shared shadcn button
-```
 
----
+the above code is for the sign up component, now create a sign in component with the same style and connect these pages to the sign in , get started button on the navigation menu on all the website pages
 
-*Run prompts in order: Step 0 → 1 → 2 → 3 → 4 → 5. Verify the checklist after each one before moving to the next.*
+------------------
+
