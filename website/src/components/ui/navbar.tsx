@@ -10,10 +10,12 @@ import { createPortal } from 'react-dom';
 import { Shield } from 'lucide-react';
 
 const NAV_LINKS = [
+    { label: 'Home', href: '/' },
+    { label: 'About Us', href: '/about' },
     { label: 'Features', href: '/features' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Docs', href: '/docs' },
-    { label: 'Changelog', href: '/changelog' },
+    { label: 'Contact Us', href: '/contact' },
 ];
 
 export function Navbar() {
@@ -57,30 +59,34 @@ export function Navbar() {
                 </Link>
 
                 {/* Desktop links */}
-                <div className="hidden items-center gap-1 md:flex">
+                <div className="hidden items-center gap-6 md:flex">
                     {NAV_LINKS.map((link) => (
                         <Link
                             key={link.label}
                             href={link.href}
                             className={cn(
-                                buttonVariants({ variant: 'ghost' }),
-                                'text-[13.5px]',
+                                'text-[13.5px] font-medium transition-colors duration-150 px-1 py-1',
                                 pathname === link.href
-                                    ? 'text-violet-500 bg-violet-500/10'
-                                    : 'text-[rgb(var(--aegis-text-muted))]'
+                                    ? 'text-violet-400'
+                                    : 'text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))]'
                             )}
                         >
                             {link.label}
                         </Link>
                     ))}
-                    <div className="w-px h-5 bg-[rgb(var(--aegis-bg-border))] mx-1" />
-                    <Button variant="outline" className="text-[13.5px] h-8 px-3">Sign In</Button>
-                    <Link
-                        href="/waitlist"
-                        className="inline-flex items-center justify-center h-8 px-3.5 rounded-md text-[13.5px] font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-md shadow-violet-600/25 transition-all duration-200 hover:-translate-y-px"
+                    <div className="w-px h-5 bg-[rgb(var(--aegis-bg-border))] mx-2" />
+                    <a
+                        href="/login"
+                        className="inline-flex items-center justify-center h-8 px-4 py-1.5 rounded-md text-[13.5px] font-medium border border-[rgb(var(--aegis-bg-border))] text-[rgb(var(--aegis-text-muted))] hover:text-[rgb(var(--aegis-text-primary))] hover:border-violet-500/40 transition-all duration-200"
                     >
-                        Get Early Access
-                    </Link>
+                        Log In
+                    </a>
+                    <a
+                        href="/waitlist"
+                        className="inline-flex items-center justify-center h-8 px-4 py-1.5 rounded-md text-[13.5px] font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-sm shadow-violet-600/20 transition-all duration-200 hover:-translate-y-px"
+                    >
+                        Sign Up
+                    </a>
                 </div>
 
                 {/* Mobile hamburger */}
@@ -112,14 +118,19 @@ export function Navbar() {
                         </Link>
                     ))}
                 </div>
-                <div className="flex flex-col gap-2 pb-4">
-                    <Button variant="outline" className="w-full bg-transparent">Sign In</Button>
-                    <Link
-                        href="/waitlist"
-                        className="flex items-center justify-center w-full py-2.5 rounded-lg text-[14px] font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-all"
+                <div className="flex flex-col gap-3 pb-6">
+                    <a
+                        href="/login"
+                        className="flex items-center justify-center w-full h-10 rounded-lg text-[14px] font-medium border border-[rgb(var(--aegis-bg-border))] text-[rgb(var(--aegis-text-muted))] hover:border-violet-500/40 transition-all"
                     >
-                        Get Early Access
-                    </Link>
+                        Log In
+                    </a>
+                    <a
+                        href="/waitlist"
+                        className="flex items-center justify-center w-full h-10 rounded-lg text-[14px] font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-all"
+                    >
+                        Sign Up
+                    </a>
                 </div>
             </MobileMenu>
         </header>

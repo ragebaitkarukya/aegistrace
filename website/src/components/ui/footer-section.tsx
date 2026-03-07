@@ -49,10 +49,10 @@ export function Footerdemo() {
             <div className="max-w-5xl mx-auto px-6">
 
                 {/* ── Main columns ── */}
-                <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+                <div className="py-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-10">
 
                     {/* Brand column */}
-                    <div className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-7">
                         <Link href="/" className="flex items-center gap-2.5 w-fit">
                             <div className="w-7 h-7 rounded-lg bg-violet-600 flex items-center justify-center shadow-md shadow-violet-600/30">
                                 <Shield className="w-4 h-4 text-white" strokeWidth={2.5} />
@@ -67,7 +67,7 @@ export function Footerdemo() {
                         </p>
 
                         {/* Privacy callout */}
-                        <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] w-fit">
+                        <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[rgb(var(--aegis-bg-card))] border border-[rgb(var(--aegis-bg-border))] w-fit">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                             <span className="text-[11.5px] text-[rgb(var(--aegis-text-muted))]">
                                 Zero telemetry. Your data stays local.
@@ -97,7 +97,7 @@ export function Footerdemo() {
                             <p className="text-[11.5px] font-semibold tracking-[0.12em] uppercase text-[rgb(var(--aegis-text-muted))]">
                                 {category}
                             </p>
-                            <ul className="flex flex-col gap-3.5">
+                            <ul className="flex flex-col gap-4">
                                 {links.map(link => (
                                     <li key={link.label}>
                                         <Link
@@ -119,7 +119,7 @@ export function Footerdemo() {
                 </div>
 
                 {/* ── Newsletter strip (its own clearly separated row) ── */}
-                <div className="py-10 border-t border-[rgb(var(--aegis-bg-border))]">
+                <div className="py-12 border-t border-[rgb(var(--aegis-bg-border))]">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                         <div>
                             <p className="text-[14px] font-medium text-[rgb(var(--aegis-text-primary))] mb-1">
@@ -159,7 +159,7 @@ export function Footerdemo() {
                 </div>
 
                 {/* ── Bottom bar ── */}
-                <div className="py-6 border-t border-[rgb(var(--aegis-bg-border))] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="py-8 border-t border-[rgb(var(--aegis-bg-border))] flex flex-col sm:flex-row items-center justify-between gap-3">
                     <p className="text-[12px] text-[rgb(var(--aegis-text-muted))]">
                         © 2026 AegisTrace. All rights reserved. Built for AI engineers.
                     </p>

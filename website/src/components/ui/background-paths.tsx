@@ -32,7 +32,10 @@ function FloatingPaths({ position }: { position: number }) {
 export function BackgroundPaths({ title = "Background Paths" }: { title?: string }) {
     const words = title.split(" ");
     return (
-        <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden aegis-hero-bg">
+        <div
+            className="relative min-h-screen w-full flex items-center justify-center overflow-hidden aegis-page-bg"
+            style={{ backgroundColor: 'rgb(var(--aegis-bg-primary))' }}
+        >
             <div className="absolute inset-0">
                 <FloatingPaths position={1} />
                 <FloatingPaths position={-1} />
