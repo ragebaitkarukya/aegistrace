@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-[Website](https://aegistrace.dev) · [Docs](https://aegistrace.dev/docs) · [GitHub](https://github.com/sad-bilota/aegistrace)
+[Website](https://aegistrace.xyz) · [Docs](https://aegistrace.xyz/docs) · [GitHub](https://github.com/sad-bilota/aegistrace)
 
 ---
 
@@ -132,7 +132,7 @@ AegisTrace operates on a simple licensing model. The core SDK and basic observab
 | **Kill Switch** | ❌ | ✅ | ✅ |
 | **Compliance PDFs** | ❌ | ✅ | ✅ |
 
-*(To activate Pro/Business features, purchase a local, offline-verifiable License Key at [aegistrace.dev](https://aegistrace.dev))*
+*(To activate Pro/Business features, purchase a local, offline-verifiable License Key at [aegistrace.xyz](https://aegistrace.xyz))*
 
 ---
 
@@ -140,6 +140,6 @@ AegisTrace operates on a simple licensing model. The core SDK and basic observab
 
 **Built for AI engineers who care about control.**
 
-[Get Started Free](https://aegistrace.dev) · [Join Waitlist](https://aegistrace.dev/waitlist)
+[Get Started Free](https://aegistrace.xyz) · [Join Waitlist](https://aegistrace.xyz/waitlist)
 
 </div>

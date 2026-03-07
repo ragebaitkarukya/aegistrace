@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
         //   const { Resend } = await import("resend");
         //   const resend = new Resend(resendKey);
         //   await resend.emails.send({
-        //     from: "AegisTrace <noreply@aegistrace.dev>",
+        //     from: "AegisTrace <noreply@aegistrace.xyz>",
         //     to: email,
         //     subject: "You're on the AegisTrace waitlist!",
         //     html: `<h2>Welcome to AegisTrace</h2><p>Thanks for joining! We'll let you know when we launch.</p>`,

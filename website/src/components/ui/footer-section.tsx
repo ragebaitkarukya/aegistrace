@@ -23,7 +23,7 @@ const FOOTER_LINKS = {
         { label: "Waitlist", href: "/waitlist" },
         { label: "Privacy", href: "/privacy" },
         { label: "Terms", href: "/terms" },
-        { label: "Contact", href: "mailto:hello@aegistrace.dev" },
+        { label: "Contact", href: "mailto:hello@aegistrace.xyz" },
     ],
 }
 
