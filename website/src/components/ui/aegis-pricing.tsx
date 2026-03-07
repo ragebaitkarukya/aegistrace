@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import React, { useRef, useEffect, useState } from 'react';
 import { RippleButton } from "@/components/ui/multi-type-ripple-buttons";
 

@@ -1,87 +1,44 @@
-"use client"
-import { AegisPricingPage, PricingCardProps } from "@/components/ui/aegis-pricing"
+import { ModernPricingPage, PricingCardProps } from "@/components/ui/animated-glassy-pricing";
 
-const PLANS: (PricingCardProps & { checkoutPlan?: string })[] = [
+const pricingPlans: PricingCardProps[] = [
     {
-        planName: "Free",
-        description: "Start monitoring your agents with zero commitment.",
-        price: "0",
-        features: [
-            "Up to 1,000 traces / month",
-            "7-day trace history",
-            "Basic anomaly scoring",
-            "LangChain integration",
-            "Community support",
-        ],
-        buttonText: "Get Started Free",
-        buttonVariant: "secondary",
-        isPopular: false,
+        planName: 'Free',
+        description: 'Perfect for local execution and personal projects.',
+        price: '0',
+        features: ['1 User', '7 Days History', 'Community Support'],
+        buttonText: 'Get Started',
+        buttonVariant: 'secondary'
     },
     {
-        planName: "Pro",
-        description: "Everything you need for production AI agents.",
-        price: "49",
-        features: [
-            "Unlimited traces",
-            "90-day history",
-            "Full anomaly detection",
-            "One-click kill switch",
-            "Compliance PDF reports",
-            "Email & Slack alerts",
-            "Up to 10 agents",
-        ],
-        buttonText: "Start Pro Trial",
-        buttonVariant: "primary",
+        planName: 'Pro',
+        description: 'For power users needing deeper insights and retention.',
+        price: '29',
+        features: ['3 Users', '90 Days History', 'Priority Email Support', 'Custom Export'],
+        buttonText: 'Get Pro',
         isPopular: true,
-        checkoutPlan: "pro",
+        buttonVariant: 'primary'
     },
     {
-        planName: "Business",
-        description: "For teams running AI at scale.",
-        price: "299",
-        features: [
-            "Everything in Pro",
-            "Unlimited agents",
-            "365-day history",
-            "Custom thresholds",
-            "SOC2 + GDPR templates",
-            "Dedicated support",
-            "SLA guarantee",
-        ],
-        buttonText: "Contact Sales",
-        buttonVariant: "primary",
-        isPopular: false,
-        checkoutPlan: "business",
+        planName: 'Business',
+        description: 'For teams building enterprise AI applications.',
+        price: '99',
+        features: ['Unlimited Users', '1 Year History', 'Dedicated Support', 'Single Sign-On (SSO)'],
+        buttonText: 'Contact Sales',
+        buttonVariant: 'secondary'
     },
-]
+];
 
-async function handleCheckout(plan: string) {
-    try {
-        const res = await fetch("/api/checkout", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ plan }),
-        })
-        const data = await res.json()
-        if (data.url) {
-            window.location.href = data.url
-        } else {
-            console.error("Checkout error:", data.error)
-            alert("Checkout is not available yet. Please try again later.")
-        }
-    } catch (err) {
-        console.error("Checkout error:", err)
-        alert("Checkout is not available yet. Please try again later.")
-    }
-}
-
-export default function PricingPage() {
+export default function Pricing() {
     return (
-        <AegisPricingPage
-            title={<>Simple, <span className="text-cyan-400">Transparent</span> Pricing</>}
-            subtitle="Start free. Scale when you need to. No credit card required."
-            plans={PLANS}
+        <ModernPricingPage
+            title={
+                <>
+                    Predictable <span className="text-cyan-400">Pricing</span> for Open Compute
+                </>
+            }
+            subtitle="Start for free, then scale with us as your agent usage grows."
+            plans={pricingPlans}
             showAnimatedBackground={true}
         />
-    )
+    );
 }
