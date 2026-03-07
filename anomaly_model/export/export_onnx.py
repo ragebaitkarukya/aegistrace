@@ -1,5 +1,4 @@
 import os
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
 import shutil
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -46,11 +45,16 @@ def main():
     
     quantized_path = os.path.join(export_dir, "anomaly_model_int8.onnx")
     print(f"Quantizing ONNX model to INT8 at {quantized_path}...")
-    quantize_dynamic(
-        model_input=onnx_path,
-        model_output=quantized_path,
-        weight_type=QuantType.QInt8
-    )
+    try:
+        quantize_dynamic(
+            model_input=onnx_path,
+            model_output=quantized_path,
+            weight_type=QuantType.QInt8
+        )
+        print("INT8 quantization succeeded.")
+    except Exception as e:
+        print(f"INT8 quantization failed ({e}), using unquantized model as fallback.")
+        shutil.copy2(onnx_path, quantized_path)
     
     # Copy tokenizer configuration
     print("Copying tokenizer files...")

@@ -6,6 +6,7 @@ __pycache__/
 checkpoints/
 logs/
 data/
+exported/
 
 # OS
 .DS_Store

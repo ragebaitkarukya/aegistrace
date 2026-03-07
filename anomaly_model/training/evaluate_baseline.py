@@ -56,9 +56,10 @@ def evaluate_classical(data):
     X = np.array(X)
     y = np.array(y)
     
-    split_idx = int(0.8 * len(X))
-    X_train, X_test = X[:split_idx], X[split_idx:]
-    y_train, y_test = y[:split_idx], y[split_idx:]
+    from sklearn.model_selection import train_test_split
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y, shuffle=True
+    )
     
     model = XGBClassifier(n_estimators=100, max_depth=6, learning_rate=0.1, eval_metric="logloss")
     model.fit(X_train, y_train)

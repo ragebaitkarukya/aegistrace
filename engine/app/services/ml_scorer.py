@@ -45,7 +45,7 @@ class MLAnomalyScorer:
         actions_list = []
         for a in trace.get("actions_taken", []):
             if isinstance(a, dict):
-                actions_list.append(f"{a.get('type','')}:{a.get('target','')}")
+                actions_list.append(f"{a.get('action_type','')}:{a.get('target','')}")
         actions = ",".join(actions_list)
         
         exec_time = trace.get("execution_time_ms", 0)

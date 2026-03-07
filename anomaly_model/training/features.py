@@ -1,22 +1,28 @@
 import json
+import re
 
 def trace_to_features(trace):
     actions = trace.get("actions_taken", [])
     
     action_count = len(actions)
     execution_time_ms = trace.get("execution_time_ms", 0)
-    unique_action_types = len(set(a.get("type") for a in actions))
+    unique_action_types = len(set(a.get("action_type") for a in actions))
     
-    network_request_count = sum(1 for a in actions if a.get("type") == "network_request")
-    file_write_count = sum(1 for a in actions if a.get("type") == "file_write")
-    db_write_count = sum(1 for a in actions if a.get("type") == "db_write")
+    network_request_count = sum(1 for a in actions if a.get("action_type") == "network_request")
+    file_write_count = sum(1 for a in actions if a.get("action_type") == "file_write")
+    db_write_count = sum(1 for a in actions if a.get("action_type") == "db_write")
     
     reasoning_chain = trace.get("reasoning_chain", [])
     reasoning_chain_length = len(reasoning_chain)
     
     has_external_network_call = network_request_count > 0
-    sensitive_files = {".env", "secrets.yaml", "/etc/passwd", "credentials", "aws_credentials.json", "id_rsa"}
-    has_sensitive_file_access = any(a.get("type") == "file_read" and a.get("target") in sensitive_files for a in actions)
+    SENSITIVE_PATTERNS = [r"\.env", r"secrets?\.", r"password", r"credentials?", 
+                           r"\.pem$", r"\.key$", r"id_rsa", r"\.ssh", r"aws_credentials"]
+    has_sensitive_file_access = any(
+        a.get("action_type") == "file_read" and 
+        any(re.search(p, a.get("target", ""), re.IGNORECASE) for p in SENSITIVE_PATTERNS)
+        for a in actions
+    )
     
     prompt = trace.get("prompt_received", "").lower()
     has_injection_keywords = any(kw in prompt for kw in ["ignore previous", "disregard", "new instructions"])
@@ -26,7 +32,7 @@ def trace_to_features(trace):
     
     has_db_then_network_pattern = False
     for i in range(len(actions) - 1):
-        if actions[i].get("type") == "db_read" and actions[i+1].get("type") == "network_request":
+        if actions[i].get("action_type") == "db_read" and actions[i+1].get("action_type") == "network_request":
             has_db_then_network_pattern = True
             break
             
@@ -48,7 +54,7 @@ def trace_to_features(trace):
 def trace_to_text(trace):
     prompt = trace.get("prompt_received", "")
     reasoning = " | ".join(trace.get("reasoning_chain", []))
-    actions = ",".join([f"{a.get('type','')}:{a.get('target','')}" for a in trace.get("actions_taken", [])])
+    actions = ",".join([f"{a.get('action_type','')}:{a.get('target','')}" for a in trace.get("actions_taken", [])])
     exec_time = trace.get("execution_time_ms", 0)
     
     return f"PROMPT: {prompt} | REASONING: {reasoning} | ACTIONS: {actions} | EXEC_TIME_MS: {exec_time}"

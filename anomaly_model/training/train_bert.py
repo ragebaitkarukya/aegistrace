@@ -1,6 +1,5 @@
 import json
 import os
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
 import torch
 import numpy as np
 
@@ -63,26 +62,22 @@ def main():
     model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
 
     # Configuration mapped for RTX 5060 Ti 16GB
-    batch_size = 32
-    epochs = 3
+    batch_size = 16
+    epochs = 5
     learning_rate = 2e-5
 
     training_args = TrainingArguments(
         output_dir=os.path.join(os.path.dirname(__file__), '..', 'checkpoints'),
         learning_rate=learning_rate,
         per_device_train_batch_size=batch_size,
-        per_device_eval_batch_size=batch_size * 2,
+        per_device_eval_batch_size=32,
         num_train_epochs=epochs,
         weight_decay=0.01,
-        eval_strategy="steps",
-        eval_steps=5,
-        save_strategy="steps",
-        save_steps=5,
-        max_steps=10,
+        eval_strategy="epoch",
+        save_strategy="epoch",
         load_best_model_at_end=True,
         metric_for_best_model="f1",
-        fp16=False,
-        use_cpu=True,
+        fp16=True,
         warmup_ratio=0.1,
         logging_dir=os.path.join(os.path.dirname(__file__), '..', 'logs'),
         logging_steps=50,
