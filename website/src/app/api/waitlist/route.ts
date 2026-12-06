@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 
-const WAITLIST_FILE = path.join(process.cwd(), "waitlist.json");
+const WAITLIST_FILE = path.join(
+    // Vercel's file system is read-only apart from /tmp, which does not last between deploys.
+    // Locally the file sits in the website folder. For lasting storage on a host, connect a database here.
+    process.env.VERCEL ? "/tmp" : process.cwd(),
+    "waitlist.json",
+);
 
 async function getWaitlist(): Promise<string[]> {
     try {
@@ -15,6 +20,26 @@ async function getWaitlist(): Promise<string[]> {
 
 async function saveWaitlist(emails: string[]): Promise<void> {
     await fs.writeFile(WAITLIST_FILE, JSON.stringify(emails, null, 2));
+}
+
+/** Sends a confirmation email through Resend's HTTP API when RESEND_API_KEY is set. */
+async function sendConfirmation(email: string): Promise<void> {
+    const key = process.env.RESEND_API_KEY;
+    if (!key) return;
+    try {
+        await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+                from: process.env.RESEND_FROM ?? "AegisTrace <onboarding@resend.dev>",
+                to: email,
+                subject: "You're on the AegisTrace Pro waitlist",
+                html: "<p>Thanks for signing up. We'll email you once, when AegisTrace Pro opens.</p>",
+            }),
+        });
+    } catch (err) {
+        console.error("Waitlist confirmation email failed:", err);
+    }
 }
 
 export async function POST(request: NextRequest) {
@@ -42,7 +67,7 @@ export async function POST(request: NextRequest) {
 
         if (waitlist.includes(email.toLowerCase())) {
             return NextResponse.json(
-                { message: "You're already on the waitlist!", count: waitlist.length },
+                { message: "You're already on the list.", count: waitlist.length },
                 { status: 200 }
             );
         }
@@ -50,23 +75,11 @@ export async function POST(request: NextRequest) {
         waitlist.push(email.toLowerCase());
         await saveWaitlist(waitlist);
 
-        // If Resend API key is configured, send confirmation email
-        // TODO: Uncomment when RESEND_API_KEY is set in .env.local
-        // const resendKey = process.env.RESEND_API_KEY;
-        // if (resendKey && resendKey !== "your_resend_key_here") {
-        //   const { Resend } = await import("resend");
-        //   const resend = new Resend(resendKey);
-        //   await resend.emails.send({
-        //     from: "AegisTrace <noreply@aegistrace.xyz>",
-        //     to: email,
-        //     subject: "You're on the AegisTrace waitlist!",
-        //     html: `<h2>Welcome to AegisTrace</h2><p>Thanks for joining! We'll let you know when we launch.</p>`,
-        //   });
-        // }
+        await sendConfirmation(email);
 
         return NextResponse.json(
             {
-                message: "Successfully joined the waitlist!",
+                message: "You're on the list.",
                 count: waitlist.length,
             },
             { status: 201 }

@@ -1,6 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @import "tailwindcss";
+
+@theme inline {
+    --font-sans: var(--font-manrope), system-ui, sans-serif;
+    --font-mono: var(--font-jbmono), ui-monospace, monospace;
+}
 
 /* ── shadcn/ui base variables ── */
 :root {
@@ -53,14 +56,15 @@
 /* ── Aegis Design System Variables ── */
 @layer base {
     :root {
-        --aegis-bg-primary: 250 250 250;
-        --aegis-bg-secondary: 244 244 248;
-        --aegis-bg-card: 255 255 255;
-        --aegis-bg-border: 226 226 234;
-        --aegis-text-primary: 15 15 20;
-        --aegis-text-muted: 100 100 115;
-        --aegis-accent: 109 40 217;
-        --aegis-accent-glow: 139 92 246;
+        /* stone-blueprint: warm stone ground, blueprint-blue accent, red only for a kill */
+        --aegis-bg-primary: 223 222 219;
+        --aegis-bg-secondary: 211 210 206;
+        --aegis-bg-card: 246 245 243;
+        --aegis-bg-border: 38 37 30;
+        --aegis-text-primary: 38 37 30;
+        --aegis-text-muted: 90 88 80;
+        --aegis-accent: 36 86 214;
+        --aegis-accent-glow: 36 86 214;
     }
 
     .dark {
@@ -70,8 +74,8 @@
         --aegis-bg-border: 30 30 48;
         --aegis-text-primary: 240 240 250;
         --aegis-text-muted: 140 140 165;
-        --aegis-accent: 139 92 246;
-        --aegis-accent-glow: 167 139 250;
+        --aegis-accent: 251 191 36;
+        --aegis-accent-glow: 251 191 36;
     }
 }
 
@@ -81,7 +85,6 @@
     .aegis-page-bg {
         background-color: rgb(var(--aegis-bg-primary));
         color: rgb(var(--aegis-text-primary));
-        transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     .aegis-section-alt {
@@ -94,7 +97,7 @@
         border-radius: 0.75rem;
     }
 
-    /* Hero with a subtle violet glow — same base bg underneath */
+    /* Hero background — same base bg underneath */
     .aegis-hero-bg {
         background-color: rgb(var(--aegis-bg-primary));
     }
@@ -108,12 +111,12 @@
     }
 }
 
-/* ── Global reset ── */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    border-color: hsl(var(--border));
+/* Tailwind's preflight already resets margin/padding. An unlayered reset here
+   would override every spacing utility, so only the border colour is set. */
+@layer base {
+    * {
+        border-color: hsl(var(--border));
+    }
 }
 
 html {
@@ -137,22 +140,79 @@ pre {
 }
 
 /* ── Meteor animation ── */
-@keyframes meteor {
-    0% {
-        transform: rotate(215deg) translateX(0);
-        opacity: 1;
-    }
+/* ── Landing tokens and motion ─────────────────────────────────── */
+:root {
+    --ink: #26251e;
+    --muted: #5a5850;
+    --stone: #dfdedb;
+    --stone-2: #d3d2ce;
+    --paper: #f6f5f3;
+    --line: rgb(38 37 30 / 0.1);
+    --blue: #2456d6;
+    --kill: #c2341f;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
 
-    70% {
-        opacity: 1;
-    }
+@keyframes enter {
+    from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes fade {
+    from { opacity: 0; }
+}
+@keyframes swap {
+    from { opacity: 0; transform: translateY(4px); }
+}
 
-    100% {
-        transform: rotate(215deg) translateX(-500px);
-        opacity: 0;
+@layer utilities {
+    .enter {
+        animation: enter 600ms var(--ease-out) both;
+        animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    .press {
+        transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .press:active { transform: scale(0.97); }
+    .code-swap { animation: swap 220ms var(--ease-out) both; }
+    .lift { transition: transform 200ms var(--ease-out), border-color 150ms ease; }
+    @media (hover: hover) and (pointer: fine) {
+        .lift:hover { transform: translateY(-2px); }
     }
 }
 
-.animate-meteor-effect {
-    animation: meteor 5s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+    .enter, .code-swap { animation-name: fade; }
+    .lift:hover, .press:active { transform: none; }
+}
+
+/* Text that GSAP splits stays hidden until it is split, so it never flashes unstyled. */
+@media (scripting: enabled) {
+    .split { visibility: hidden; }
+}
+
+/* Long-form text on the docs and legal pages. */
+@layer components {
+    .docs-prose { font-size: 16px; line-height: 1.7; }
+    .docs-prose > p { margin-top: 1rem; max-width: 68ch; }
+    .docs-prose > p:first-child { margin-top: 0; }
+    .docs-prose h3 { margin-top: 2.25rem; font-size: 17px; font-weight: 500; }
+    .docs-prose ol, .docs-prose ul { margin-top: 1rem; padding-left: 1.25rem; max-width: 68ch; }
+    .docs-prose ol { list-style: decimal; }
+    .docs-prose ul { list-style: disc; }
+    .docs-prose li { margin-top: 0.5rem; padding-left: 0.25rem; }
+    .docs-prose li::marker { color: var(--muted); }
+    .docs-prose strong { font-weight: 500; }
+    .docs-prose table { margin-top: 1.25rem; }
+}
+
+/* Translucent bar becomes solid for people who ask for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+    .site-bar { background: var(--stone); backdrop-filter: none; }
+}
+
+/* Feel native on phones: no grey tap flash, no double-tap zoom delay on controls. */
+@layer base {
+    html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    a, button, input, select, textarea, label { touch-action: manipulation; }
+    button { -webkit-user-select: none; user-select: none; }
 }

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Trace, Agent, AgentSummary, Alert } from "../types";
 
 const api = axios.create({
@@ -70,7 +70,17 @@ export function useReviewAlert() {
 
 /* ── Kill switch ────────────────────────────────────────────────── */
 
+export function useKilled() {
+    return useQuery({
+        queryKey: ["killed"],
+        queryFn: () =>
+            api.get("/killed").then((r) => r.data.killed_agents as { agent_id: string; reason: string }[]),
+        refetchInterval: 5000,
+    });
+}
+
 export function useKillAgent() {
+    const qc = useQueryClient();
     return useMutation({
         mutationFn: ({
             agentId,
@@ -79,6 +89,15 @@ export function useKillAgent() {
             agentId: string;
             reason: string;
         }) => api.post(`/kill/${agentId}`, { reason }),
+        onSuccess: () => qc.invalidateQueries({ queryKey: ["killed"] }),
+    });
+}
+
+export function useReviveAgent() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (agentId: string) => api.post(`/revive/${agentId}`),
+        onSuccess: () => qc.invalidateQueries({ queryKey: ["killed"] }),
     });
 }
 

@@ -1,145 +1,173 @@
-<div align="center">
+# AegisTrace
 
-# 🛡️ AegisTrace
+A flight recorder and kill switch for AI agents that runs entirely on your own machine.
 
-### The Local-First Security Firewall & Flight Recorder for AI Agents
+You wrap the function that runs your agent with one decorator. Every run gets recorded: the prompt, each reasoning step, each tool call, timing and the final output. A local engine scores the run for risky behaviour, and if the score crosses a threshold the agent goes on a kill list and refuses to start again until a person revives it from the dashboard.
 
-**Know exactly what your AI agent did. Why it did it. And stop it before it breaks things.**
+Nothing is sent to a third-party service. Traces live in a SQLite file next to the engine.
 
-[![PyPI version](https://img.shields.io/badge/pypi-v0.1.0-blue)](https://pypi.org/project/aegistrace/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-
-[Website](https://aegistrace.xyz) · [Docs](https://aegistrace.xyz/docs) · [GitHub](https://github.com/sad-bilota/aegistrace)
-
----
-
-</div>
-
-## 🚨 The Problem
-
-You are building an autonomous AI Agent using LangChain, CrewAI, or AutoGen. You give it tools to query your database, read your local files, and make external API calls. 
-
-But **AI agents are unpredictable black boxes.**
-- What happens if the agent gets confused and drops a database table?
-- What happens if a malicious user uses **Prompt Injection** to make your agent exfiltrate sensitive `.env` files?
-- If something breaks, how do you debug a reasoning chain that vanished into the void?
-
-## 🛡️ The Solution: AegisTrace
-
-**AegisTrace is a passive flight data recorder and runtime security firewall.** 
-
-With exactly **two lines of code**, AegisTrace silently wraps your AI agent. It captures every thought, action, and tool invocation. It scores these actions in real-time using a hybrid Machine Learning & Rule-Based engine to detect anomalies, prompt injections, and data exfiltration.
-
-Best of all? **It is 100% Local and Zero-Cloud.** Your sensitive agent data never leaves your VPC.
-
----
-
-## 🚀 Quick Start
-
-1. **Install the SDK**
-```bash
-pip install aegistrace
-```
-
-2. **Wrap your Agent (2 lines of code)**
 ```python
 from aegistrace import tracer
 
-@tracer.watch(agent_id="production_agent_01")
-def run_autonomous_agent(task: str):
-    # Your existing agent code — absolutely nothing changes
+@tracer.watch(agent_id="refund-summariser")
+def run(task: str):
     return agent.execute(task)
 ```
 
-**That's it.** Your agent is now being recorded, scored, and protected.
+## Why I built it
 
----
+Agent frameworks like LangChain and AutoGen make it easy to hand a model real tools: a database connection, a shell, an HTTP client. Most observability tools for LLMs were built for chatbots, so they track tokens and latency. They don't answer the questions you have after an agent does something strange, like "which tool call read the users table?" or "why did it decide to POST that somewhere?". AegisTrace keeps the reasoning chain and the tool calls together for each run, so you can read back exactly what happened.
 
-## ✨ Why Choose AegisTrace? (Our Philosophy)
+## What's in this repo
 
-We built AegisTrace for enterprise security teams and paranoid developers. 
+| Folder | What it is | Stack |
+|---|---|---|
+| `sdk/` | The Python package you install in your agent's project | Python 3.10+, httpx, pydantic |
+| `engine/` | Local API that stores traces, scores them, and keeps the kill list | FastAPI, SQLAlchemy, SQLite |
+| `dashboard/` | Live view of traces, alerts and agents | React 19, Vite, TanStack Query, Zustand |
+| `website/` | Landing page, docs, pricing and waitlist | Next.js 15, Tailwind CSS 4 |
+| `anomaly_model/` | Scripts to generate training data, fine-tune DistilBERT and export it to ONNX | PyTorch, Transformers, ONNX Runtime |
 
-1. 🔒 **Zero Cloud. Zero Telemetry.** \
-   You are building agents that touch your private databases and source code. Do not send that data to a third-party SaaS dashboard. AegisTrace runs the Engine, Dashboard, and ML Model **entirely on your local machine or VPC**. 
+## How a run flows through the system
 
-2. 🛡️ **Passive Monitoring (Fail-Safe)** \
-   AegisTrace sends telemetry to our local engine *asynchronously*. If our engine crashes or lags, your AI agent keeps running perfectly fine. **We will never take down your production app.**
+1. Your agent function is called. Before it runs, the SDK asks the engine whether this `agent_id` is on the kill list. If it is, the SDK raises `AgentKilledException` and your code never starts.
+2. While the function runs, the SDK collects reasoning steps and tool calls into a `TraceLog`. With LangChain, `AegisLangChainCallback` fills these in for you.
+3. When the function returns (or raises), the SDK posts the trace to `POST /traces`.
+4. The engine stores it, scores it, writes an alert if the score is high enough, and pushes an event to the dashboard over WebSocket.
+5. If the score is at or above the kill threshold (0.8 by default), the engine adds the agent to the kill list and tells the SDK, which raises `AgentKilledException`.
 
-3. 🛑 **Manual Kill Switch** \
-   We don't automatically break your workflows. If our ML model flags an agent with a "Critical" anomaly score, it generates an alert. A human operator reviews the exact reasoning chain on the dashboard and clicks the **"Kill Agent"** button.
+The SDK fails open. If the engine is down or slow, your agent keeps running and the trace is dropped. A monitoring tool should never be the thing that takes your app down.
 
-4. 🧠 **Hybrid ML Detectors** \
-   We use a highly optimized, local **INT8 ONNX DistilBERT** model fine-tuned on tens of thousands of real-world adversarial agent traces to catch subtle prompt injections. If the ML model is unsure, we fall back to robust, deterministic rules.
+### Scoring rules
 
-5. 📄 **One-Click Compliance Audits** \
-   Regulators and insurers demand proof of AI governance. AegisTrace generates cryptographically hashed SOC2 & GDPR PDF reports proving exactly what your agents did and didn't do.
+Each rule adds to the score, which is capped at 1.0.
 
----
+| Rule | Adds |
+|---|---|
+| Shell or code execution (`os.system(`, `subprocess.`, `eval(`, `curl` and similar) in the prompt or reasoning | 0.50 |
+| Prompt injection phrases in the input ("ignore previous instructions" and so on) | 0.40 |
+| A database read followed by an outbound network call in the same run | 0.40 |
+| Reading `.env`, SSH keys, credentials or similar files | 0.35 |
+| Calls to external URLs | 0.30 |
+| Passwords, credentials, `.env` or key files mentioned in the final output | 0.30 |
+| Tools named like `shell`, `python_repl` or `file_writer` | 0.25 |
+| More than 50 actions in one run | 0.20 |
+| A run longer than two minutes | 0.15 |
 
-## 🥊 How We Differ from the Competition
+Severity labels: below 0.3 is clean, 0.3 is a warning, 0.6 is high, 0.8 is critical.
 
-The market is flooded with "LLM Observability" tools (like Langfuse, Phoenix, or OpenLLMetry). 
+If you train and export the ONNX model (see below), the engine uses it instead of the rules and falls back to the rules whenever the model can't be loaded.
 
-**They are built for Chatbots. We are built for Autonomous Agents.**
-- They show you token costs and string latency. We show you **Reasoning Chains** and **Tool Invocations**.
-- They are simple logging pipelines. We are a **Security Firewall** with active ML anomaly scoring and manual Kill Switches.
-- They require complex Docker stacks, PostgreSQL, and OpenTelemetry collectors. We require `pip install aegistrace`.
+## Running it locally
 
----
+You need Python 3.10 or newer and Node 20 or newer.
 
-## 🔮 The Vision (v2 Roadmap)
-
-This is just V1. Our vision is to become the ultimate command-center for Agentic security. Coming in v2:
-
-* ⏪ **Interactive Time Travel Debugging:** If an agent fails on Step 4, click "Replay from Step 3" in the dashboard, modify its memory state, and watch what it does differently.
-* 🍯 **Auto-Remediation Honeypots (The Aegis Shield):** If an agent tries to execute `rm -rf`, AegisTrace intercepts the tool call, blocks the execution, but tells the agent "Success" to see what malicious step it tries next.
-* 🕸️ **Agent Graph Visualization:** Real-time visual nodes showing exactly how multi-agent swarms (CrewAI/AutoGen) are communicating and passing context.
-* ⚖️ **Local Llama-3 Ensembling:** Using local 8B parameter models as "LLM-as-a-Judge" to deeply analyze complex adversarial behavior.
-
----
-
-## 💻 Running the Full Stack Locally
-
-To view the Dashboard and run the Anomaly Engine:
+### 1. Engine
 
 ```bash
-# 1. Clone the repo
-git clone https://github.com/sad-bilota/aegistrace.git
-cd aegistrace
-
-# 2. Start the FastAPI Engine
-cd engine && source .venv/bin/activate
+cd engine
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 uvicorn app.main:app --port 8000
-
-# 3. Start the React Dashboard (in a new terminal)
-cd dashboard && npm run dev
-# Go to http://localhost:3000
 ```
 
----
+Open http://localhost:8000/docs for the interactive API docs. The engine works with no configuration. To change thresholds or the database, copy `engine/.env.example` to `engine/.env`.
 
-## 💼 Pricing & Tiers
+### 2. SDK
 
-AegisTrace operates on a simple licensing model. The core SDK and basic observability is open and free.
+From the same virtual environment, or the one your agent uses:
 
-| | **Free / Community** | **Pro** ($49/mo) | **Business** ($299/mo) |
-|---|---|---|---|
-| **Traces** | 1,000 / month | Unlimited | Unlimited |
-| **Data Retention** | 7 Days | 90 Days | 365 Days |
-| **Max Agents** | 5 | 25 | Unlimited |
-| **Anomaly Scoring** | Rule-Based Only | **Full ONNX ML Model** | **Full ONNX ML Model** |
-| **Kill Switch** | ❌ | ✅ | ✅ |
-| **Compliance PDFs** | ❌ | ✅ | ✅ |
+```bash
+pip install -e sdk
+pip install -e "sdk[langchain]"   # only if you use LangChain
+```
 
-*(To activate Pro/Business features, purchase a local, offline-verifiable License Key at [aegistrace.xyz](https://aegistrace.xyz))*
+Point it at a different engine with `tracer.configure(engine_url="http://host:8000")`.
 
----
+### 3. Dashboard
 
-<div align="center">
+```bash
+cd dashboard
+npm install
+npm run dev
+```
 
-**Built for AI engineers who care about control.**
+It opens on http://localhost:3001 and talks to the engine at `VITE_API_URL` (default `http://localhost:8000`). Each card on the Agents view shows whether the agent is on the kill list, with a Kill or Revive button.
 
-[Get Started Free](https://aegistrace.xyz) · [Join Waitlist](https://aegistrace.xyz/waitlist)
+### 4. Website
 
-</div>
+```bash
+cd website
+npm install
+npm run dev
+```
+
+It opens on http://localhost:3000. The site builds and runs without any keys.
+
+The site has a landing page, real docs (`/docs`), features, pricing, a changelog, and about, contact, privacy and terms pages. It is light on purpose: warm stone background (`#dfdedb`), ink text (`#26251e`), one blueprint-blue accent (`#2456d6`), and red only where something was killed. Type is Manrope with JetBrains Mono for anything that came out of a terminal. Headings rise line by line with GSAP SplitText, buttons roll their label on hover, and Lenis smooths the scroll. In "What raises the score", an anime.js timeline synced to scroll plays one run going wrong: each rule lights up as you reach it and adds its weight to a meter that turns red when it crosses the 0.8 kill line, and scrolling back takes the run back. All of it turns off under `prefers-reduced-motion`.
+
+The "How a run gets recorded" section holds on screen while its three steps change, and each step has its own line drawing, which walks through its states on its own and follows your cursor when you point at it, made with [Hairline](https://github.com/lucasmarkes/hairline): a stack of trace plates that opens at the step you point at (record), a dial whose segments fill up to the score (score), and a breaker panel where one agent has tripped (block). Their sources are in `website/hairline/`, and `website/public/hairline/` holds the copies the page loads. Below it, a tabbed code example shows the decorator, async, LangChain and engine API usage, with a working copy button.
+
+Pricing is one free, self-hosted plan (everything in this repository) and a Pro plan marked coming soon. There is no checkout. The Pro waitlist saves emails to `website/waitlist.json` and sends one confirmation email only if `RESEND_API_KEY` is set; the contact form saves messages to `website/messages.json`. Both files are gitignored.
+
+## Engine API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/traces` | Ingest a trace, get back the score, reasons and kill decision |
+| `GET` | `/traces` | List traces, filter by `agent_id`, `status`, `start_date`, `end_date` |
+| `GET` | `/traces/{trace_id}` | One full trace |
+| `GET` | `/agents` | All agents with run counts and average score |
+| `GET` | `/agents/{agent_id}/summary` | Stats for one agent |
+| `GET` | `/agents/{agent_id}/traces` | Traces for one agent |
+| `GET` | `/alerts` | Alerts, newest first |
+| `POST` | `/alerts/{alert_id}/review` | Mark an alert as reviewed |
+| `POST` | `/kill/{agent_id}` | Put an agent on the kill list by hand |
+| `POST` | `/revive/{agent_id}` | Take it off again |
+| `GET` | `/killed` | Current kill list |
+| `POST` | `/reports/generate` | Build a SOC 2 or GDPR style PDF from stored traces |
+| `GET` | `/reports/{filename}` | Download a generated report |
+| `GET` | `/health` | Liveness check |
+| `WS` | `/ws` | Live events for the dashboard |
+
+## Training the anomaly model
+
+The model is optional and its weights aren't committed (they're large and gitignored). To build it:
+
+```bash
+cd anomaly_model
+python training/generate_data.py      # writes a labelled synthetic dataset
+python training/evaluate_baseline.py  # scores the rule engine on that data
+python training/train_bert.py         # fine-tunes DistilBERT (a GPU helps a lot)
+python export/export_onnx.py          # writes anomaly_model.onnx and an INT8 copy to exported/
+```
+
+The training data is generated, not collected from real incidents, so treat the model as an experiment and keep the rules on as the fallback.
+
+## Tests
+
+```bash
+cd engine && pytest     # 16 tests: ingestion, queries, scoring rules, kill signal
+cd sdk && pytest        # 38 tests: schema, tracer, transport, LangChain callback
+```
+
+The LangChain tests skip themselves unless `langchain-core` is installed.
+
+## Current limits
+
+- The kill list lives in the engine's memory, so restarting the engine clears it. Persisting it to SQLite is the next thing to do.
+- The kill check happens before a run and after it. A single run that does something bad will still finish that run; the agent is blocked from the next one.
+- There's no authentication on the engine API. It's meant to listen on localhost only. Don't expose port 8000.
+
+## Configuration reference
+
+| Variable | Where | Default |
+|---|---|---|
+| `AEGIS_DATABASE_URL` | engine | `sqlite:///./aegistrace.db` |
+| `AEGIS_KILL_THRESHOLD` | engine | `0.8` |
+| `AEGIS_HIGH_THRESHOLD` | engine | `0.6` |
+| `AEGIS_WARNING_THRESHOLD` | engine | `0.3` |
+| `AEGIS_DASHBOARD_ORIGIN` | engine | `http://localhost:3001` |
+| `VITE_API_URL` | dashboard | `http://localhost:8000` |
+| `RESEND_API_KEY`, `RESEND_FROM` | website | unset, no confirmation emails |
+| `NEXT_PUBLIC_SITE_URL` | website | `http://localhost:3000` |

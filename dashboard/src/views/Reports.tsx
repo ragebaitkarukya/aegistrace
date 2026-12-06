@@ -115,7 +115,7 @@ export default function Reports() {
                                 {genMut.data.traces_included} traces · {genMut.data.alerts_included} alerts
                             </p>
                             <a
-                                href={`http://localhost:8000${genMut.data.report_url}`}
+                                href={`${import.meta.env.VITE_API_URL || "http://localhost:8000"}${genMut.data.report_url}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 style={{ color: "#a5b4fc", fontSize: 13 }}

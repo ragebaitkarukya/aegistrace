@@ -49,3 +49,11 @@ secrets.json
 # Logs
 *.log
 logs/
+waitlist.json
+messages.json
+
+# Design tooling
+website/.taste-skill/
+website/hairline/*.png
+website/.next-build/
+*.tsbuildinfo

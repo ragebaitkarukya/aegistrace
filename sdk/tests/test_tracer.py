@@ -176,3 +176,20 @@ class TestAgentKilledException:
         assert exc.agent_id == "agent_x"
         assert exc.reason == "shell_command"
         assert exc.anomaly_score == 0.88
+
+
+def test_killed_agent_does_not_start_a_new_run(monkeypatch):
+    """An agent on the engine's kill list must be blocked before its code runs."""
+    from aegistrace.tracer import AegisTracer, AgentKilledException
+
+    t = AegisTracer()
+    monkeypatch.setattr(t._transport, "is_killed", lambda agent_id: agent_id == "rogue")
+    ran = []
+
+    @t.watch(agent_id="rogue")
+    def agent(task: str):
+        ran.append(task)
+
+    with pytest.raises(AgentKilledException):
+        agent("delete the logs")
+    assert ran == []

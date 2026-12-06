@@ -116,6 +116,10 @@ class AegisTracer:
                 if not self.enabled:
                     return func(*args, **kwargs)
 
+                # A killed agent must not start another run until it is revived.
+                if self._transport.is_killed(agent_id):
+                    raise AgentKilledException(agent_id, "agent_previously_killed", 1.0)
+
                 start_time = time.time()
 
                 # Extract task description from first arg or 'task' kwarg
@@ -207,6 +211,9 @@ class AegisTracer:
             async def wrapper(*args, **kwargs):
                 if not self.enabled:
                     return await func(*args, **kwargs)
+
+                if await self._transport.is_killed_async(agent_id):
+                    raise AgentKilledException(agent_id, "agent_previously_killed", 1.0)
 
                 start_time = time.time()
 

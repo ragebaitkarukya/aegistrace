@@ -1,4 +1,4 @@
-import { useAgents } from "../hooks/useApi";
+import { useAgents, useKilled, useKillAgent, useReviveAgent } from "../hooks/useApi";
 import AnomalyBadge from "../components/AnomalyBadge";
 import { useNavigate } from "react-router-dom";
 import { Bot } from "lucide-react";
@@ -6,6 +6,10 @@ import { Bot } from "lucide-react";
 export default function Agents() {
     const { data: agents, isLoading } = useAgents();
     const navigate = useNavigate();
+    const { data: killed } = useKilled();
+    const kill = useKillAgent();
+    const revive = useReviveAgent();
+    const killedIds = new Set((killed ?? []).map((k) => k.agent_id));
 
     return (
         <div>
@@ -60,6 +64,31 @@ export default function Agents() {
                                 <span style={{ color: "#64748b" }}>Last Seen</span>
                                 <p style={{ margin: "2px 0 0", fontSize: 12, color: "#94a3b8" }}>{a.last_seen ? new Date(a.last_seen).toLocaleString() : "—"}</p>
                             </div>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 16, paddingTop: 14, borderTop: "1px solid #1e293b" }}>
+                            <span style={{ fontSize: 12, color: killedIds.has(a.agent_id) ? "#ef4444" : "#64748b" }}>
+                                {killedIds.has(a.agent_id) ? "On the kill list" : "Allowed to run"}
+                            </span>
+                            <button
+                                type="button"
+                                disabled={kill.isPending || revive.isPending}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (killedIds.has(a.agent_id)) revive.mutate(a.agent_id);
+                                    else kill.mutate({ agentId: a.agent_id, reason: "killed from dashboard" });
+                                }}
+                                style={{
+                                    fontSize: 12,
+                                    padding: "6px 12px",
+                                    borderRadius: 6,
+                                    cursor: "pointer",
+                                    background: "transparent",
+                                    color: killedIds.has(a.agent_id) ? "#e2e8f0" : "#ef4444",
+                                    border: `1px solid ${killedIds.has(a.agent_id) ? "#334155" : "rgba(239,68,68,.4)"}`,
+                                }}
+                            >
+                                {killedIds.has(a.agent_id) ? "Revive" : "Kill"}
+                            </button>
                         </div>
                     </div>
                 ))}

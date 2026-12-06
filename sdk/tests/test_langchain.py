@@ -3,6 +3,8 @@ Tests for LangChain integration.
 """
 
 import pytest
+
+pytest.importorskip("langchain_core", reason="install the [langchain] extra to run these")
 from datetime import datetime
 from unittest.mock import MagicMock
 

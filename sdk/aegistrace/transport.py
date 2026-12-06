@@ -36,6 +36,32 @@ class TraceTransport:
             pass
         return None
 
+    def is_killed(self, agent_id: str) -> bool:
+        """
+        Ask the engine whether this agent is on the kill list.
+        Fails open: if the engine can't be reached, the agent is allowed to run.
+        """
+        try:
+            response = httpx.get(f"{self.engine_url}/killed", timeout=1.0)
+            if response.status_code == 200:
+                killed = response.json().get("killed_agents", [])
+                return any(info and info.get("agent_id") == agent_id for info in killed)
+        except Exception:
+            pass
+        return False
+
+    async def is_killed_async(self, agent_id: str) -> bool:
+        """Async version of is_killed(); fails open the same way."""
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.get(f"{self.engine_url}/killed", timeout=1.0)
+                if response.status_code == 200:
+                    killed = response.json().get("killed_agents", [])
+                    return any(info and info.get("agent_id") == agent_id for info in killed)
+        except Exception:
+            pass
+        return False
+
     async def send_async(self, trace: TraceLog) -> Optional[dict]:
         """
         Send trace via async HTTP POST.

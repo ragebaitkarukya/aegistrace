@@ -111,8 +111,11 @@ def generate_report(request: ReportRequest, db: Session = Depends(get_db)):
 @router.get("/reports/{filename}")
 def download_report(filename: str):
     """Download a generated report."""
+    # Only serve files that sit directly inside the reports folder.
+    if os.path.basename(filename) != filename:
+        raise HTTPException(status_code=404, detail="Report not found")
     filepath = os.path.join(REPORTS_DIR, filename)
-    if not os.path.exists(filepath):
+    if not os.path.isfile(filepath):
         raise HTTPException(status_code=404, detail="Report not found")
 
     media_type = "application/pdf" if filename.endswith(".pdf") else "text/plain"

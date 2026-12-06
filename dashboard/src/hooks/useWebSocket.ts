@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { useStore } from "../store";
 import type { Trace, Alert } from "../types";
 
-const WS_URL = "ws://localhost:8000/ws";
+const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const WS_URL = API_URL.replace(/^http/, "ws") + "/ws";
 
 export function useWebSocket() {
     const wsRef = useRef<WebSocket | null>(null);
