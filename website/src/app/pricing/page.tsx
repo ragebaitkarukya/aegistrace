@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Check } from "lucide-react"
 import { PageHeader, pageMain } from "@/components/site/page-header"
-import { RollLink } from "@/components/motion/roll-link"
+import { FlowButton } from "@/components/ui/flow-button"
 import { WaitlistForm } from "@/components/site/waitlist-form"
 
 export const metadata: Metadata = {
@@ -65,7 +65,7 @@ export default function PricingPage() {
                         ))}
                     </ul>
                     <div className="mt-auto pt-10">
-                        <RollLink href="/docs#quick-start">Set it up</RollLink>
+                        <FlowButton href="/docs#quick-start" variant="solid" color="var(--blue)">Set it up</FlowButton>
                     </div>
                 </article>
 

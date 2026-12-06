@@ -1,5 +1,6 @@
 "use client"
 
+import { FlowButton } from "@/components/ui/flow-button"
 import { useState, type FormEvent } from "react"
 
 type State = { kind: "idle" | "sending" | "done" | "error"; message?: string }
@@ -69,13 +70,9 @@ export function ContactForm() {
                 <textarea id="c-message" name="message" required minLength={10} rows={6} className={`${field} mt-2 py-3 leading-relaxed`} />
             </div>
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <button
-                    type="submit"
-                    disabled={state.kind === "sending"}
-                    className="press h-12 rounded-[6px] bg-[var(--ink)] px-6 text-[15px] font-medium text-[var(--paper)] hover:bg-black disabled:opacity-60"
-                >
+                <FlowButton type="submit" variant="solid" color="var(--blue)" disabled={state.kind === "sending"}>
                     {state.kind === "sending" ? "Sending…" : "Send message"}
-                </button>
+                </FlowButton>
                 <p role="alert" className="text-[13px] text-[var(--kill)]">{state.kind === "error" ? state.message : ""}</p>
             </div>
         </form>

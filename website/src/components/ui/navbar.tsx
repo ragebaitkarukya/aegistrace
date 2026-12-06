@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Menu, X } from "lucide-react"
 import { Logo } from "@/components/ui/logo"
-import { RollLink } from "@/components/motion/roll-link"
+import { FlowButton } from "@/components/ui/flow-button"
 
 const LINKS = [
     { label: "Features", href: "/features" },
@@ -39,7 +39,7 @@ export function Navbar() {
                 </ul>
 
                 <div className="hidden items-center gap-4 md:flex">
-                    <RollLink href="/waitlist" variant="dark" size="sm">Join the Pro waitlist</RollLink>
+                    <FlowButton href="/waitlist" variant="solid" color="var(--ink)" size="sm" arrow={false}>Join the Pro waitlist</FlowButton>
                 </div>
 
                 <button

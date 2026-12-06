@@ -1,5 +1,6 @@
 "use client"
 
+import { FlowButton } from "@/components/ui/flow-button"
 import { useState, type FormEvent } from "react"
 
 type State = { kind: "idle" | "sending" | "done" | "error"; message?: string }
@@ -52,13 +53,9 @@ export function WaitlistForm({ cta = "Join the waitlist", tone = "light" }: { ct
                     placeholder="you@company.com"
                     className={`h-12 min-w-0 flex-1 rounded-[6px] border px-4 text-[16px] outline-none transition-colors ${field}`}
                 />
-                <button
-                    type="submit"
-                    disabled={state.kind === "sending"}
-                    className="press h-12 shrink-0 rounded-[6px] bg-[var(--blue)] px-5 text-[15px] font-medium text-white hover:bg-[#1d48b8] disabled:opacity-60"
-                >
+                <FlowButton type="submit" variant="solid" color="var(--blue)" className="shrink-0" disabled={state.kind === "sending"}>
                     {state.kind === "sending" ? "Adding…" : cta}
-                </button>
+                </FlowButton>
             </div>
             <p role="alert" className="mt-2 min-h-5 text-[13px] text-[var(--kill)]">{state.kind === "error" ? state.message : ""}</p>
         </form>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { PageHeader, pageMain } from "@/components/site/page-header"
 import { RevealText } from "@/components/motion/reveal-text"
-import { RollLink } from "@/components/motion/roll-link"
+import { FlowButton } from "@/components/ui/flow-button"
 
 export const metadata: Metadata = {
     title: "Features",
@@ -64,7 +64,7 @@ export default function FeaturesPage() {
             <section className="border-t border-[var(--line)] bg-[var(--stone-2)]">
                 <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 px-6 py-20 sm:flex-row sm:items-center">
                     <p className="text-[24px] font-medium tracking-[-0.02em]">Running in about five minutes.</p>
-                    <RollLink href="/docs#quick-start">Open the quick start</RollLink>
+                    <FlowButton href="/docs#quick-start" variant="solid" color="var(--blue)">Open the quick start</FlowButton>
                 </div>
             </section>
         </main>

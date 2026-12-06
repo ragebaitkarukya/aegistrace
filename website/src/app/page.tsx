@@ -5,7 +5,7 @@ import { CodeShowcase } from "@/components/landing/code-showcase"
 import { ScoreMeter } from "@/components/landing/score-meter"
 import { TracePlayback } from "@/components/landing/trace-playback"
 import { RevealText } from "@/components/motion/reveal-text"
-import { RollLink } from "@/components/motion/roll-link"
+import { FlowButton } from "@/components/ui/flow-button"
 
 /* deal: software · hero split · palette stone-blueprint · Manrope + JetBrains Mono · radius sharp
    nav quiet · footer dark · close word · rhythm space · buttons solid · mark wordmark
@@ -123,8 +123,8 @@ export default function HomePage() {
                             Every prompt, tool call and reasoning step, kept in SQLite on your machine. Each run gets a risk score, and an agent that crosses 0.8 is blocked from running again.
                         </p>
                         <div className="enter mt-9 flex flex-col gap-3 sm:flex-row" style={{ ["--i" as string]: 3 }}>
-                            <RollLink href="/docs">Read the docs</RollLink>
-                            <RollLink href="#code" variant="outline">See the code</RollLink>
+                            <FlowButton href="/docs" variant="solid" color="var(--blue)">Read the docs</FlowButton>
+                            <FlowButton href="#code">See the code</FlowButton>
                         </div>
                     </div>
                     <div className="enter lg:col-span-7" style={{ ["--i" as string]: 4 }}>
@@ -212,8 +212,8 @@ export default function HomePage() {
                         Know what ran.
                     </RevealText>
                     <div className="mt-12 flex flex-col gap-3 sm:flex-row">
-                        <RollLink href="/docs#quick-start">Start with the docs</RollLink>
-                        <RollLink href="/pricing" variant="outline">Pro is coming</RollLink>
+                        <FlowButton href="/docs#quick-start" variant="solid" color="var(--blue)">Start with the docs</FlowButton>
+                        <FlowButton href="/pricing">Pro is coming</FlowButton>
                     </div>
                 </div>
             </section>
