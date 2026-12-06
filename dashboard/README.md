@@ -1,73 +1,60 @@
-# React + TypeScript + Vite
+<p align="center">
+  <img src="../docs/media/logo.svg" alt="" width="44"><br>
+  <b>AegisTrace dashboard</b><br>
+  A live view of every run your agents make, what got flagged, and who's on the kill list.
+</p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<p align="center">
+  <a href="../README.md">Main README</a> ·
+  <a href="https://aegistrace-chi.vercel.app/docs">Docs</a>
+</p>
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The dashboard talks to the local engine over HTTP and a WebSocket. New traces and alerts show up as they happen, without refreshing.
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Start the engine first (see [Running it locally](../README.md#running-it-locally)), then:
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+cd dashboard
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+It opens on http://localhost:3001. To point it at an engine somewhere else, set `VITE_API_URL` (default `http://localhost:8000`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Views
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| View | Route | What you can do there |
+| --- | --- | --- |
+| Live feed | `/` | Watch traces arrive in real time, each with its agent, status and anomaly score |
+| Trace detail | `/trace/:traceId` | Read one run back step by step: the prompt, each reasoning step, each tool call with timing, and the final output |
+| Agents | `/agents` | See every agent with its run count and average score. Each card shows whether the agent is killed, with a Kill or Revive button |
+| Alerts | `/alerts` | Go through flagged runs, newest first, open the trace behind each one, and mark it reviewed |
+| Reports | `/reports` | Pick agents and a format (SOC 2, GDPR or custom) and generate a PDF from the stored traces |
+| Settings | `/settings` | Check the engine connection, its version and how many traces are stored |
+
+## Stack
+
+React 19, Vite, Tailwind CSS 4, TanStack Query for requests to the engine, Zustand for the live connection state, React Router and lucide icons.
+
+## Where things live
+
+| Path | What it is |
+| --- | --- |
+| `src/views/` | One file per view in the table above |
+| `src/components/` | The layout, sidebar and the anomaly score badge |
+| `src/hooks/useApi.ts` | TanStack Query hooks for every engine endpoint |
+| `src/hooks/useWebSocket.ts` | The live connection to `/ws`, which pushes new traces and alerts into the store |
+| `src/store/` | Zustand store for connection state and the live event list |
+| `src/types/` | TypeScript types that mirror the engine's responses |
+
+## Commands
+
+```bash
+npm run dev      # dev server on :3001
+npm run build    # type-check and build to dist/
+npm run lint     # ESLint
 ```

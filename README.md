@@ -1,6 +1,35 @@
-# AegisTrace
+<p align="center">
+  <img src="docs/media/banner.png" alt="AegisTrace, a flight recorder and kill switch for AI agents" width="100%">
+</p>
 
-A flight recorder and kill switch for AI agents that runs entirely on your own machine.
+<p align="center">
+  <img src="docs/media/logo.svg" alt="" width="44"><br>
+  <b>AegisTrace</b><br>
+  A flight recorder and kill switch for AI agents that runs entirely on your own machine.
+</p>
+
+<p align="center">
+  <a href="https://aegistrace-chi.vercel.app"><b>Website</b></a> ·
+  <a href="https://aegistrace-chi.vercel.app/docs"><b>Docs</b></a> ·
+  <a href="#running-it-locally">Run it</a> ·
+  <a href="#scoring-rules">Scoring rules</a> ·
+  <a href="#engine-api">Engine API</a> ·
+  <a href="#current-limits">Limits</a>
+</p>
+
+<p align="center">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-26251e?style=flat-square">
+  <img alt="FastAPI" src="https://img.shields.io/badge/engine-FastAPI_+_SQLite-26251e?style=flat-square">
+  <img alt="React 19" src="https://img.shields.io/badge/dashboard-React_19-26251e?style=flat-square">
+  <img alt="Tested with pytest" src="https://img.shields.io/badge/tested_with-pytest-2456d6?style=flat-square">
+  <img alt="No cloud" src="https://img.shields.io/badge/data-stays_local-2456d6?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/media/hero.jpg" alt="The AegisTrace website hero" width="100%">
+</p>
+
+---
 
 You wrap the function that runs your agent with one decorator. Every run gets recorded: the prompt, each reasoning step, each tool call, timing and the final output. A local engine scores the run for risky behaviour, and if the score crosses a threshold the agent goes on a kill list and refuses to start again until a person revives it from the dashboard.
 
@@ -110,6 +139,28 @@ The "How a run gets recorded" section holds on screen while its three steps chan
 
 Pricing is one free, self-hosted plan (everything in this repository) and a Pro plan marked coming soon. There is no checkout. The Pro waitlist saves emails to `website/waitlist.json` and sends one confirmation email only if `RESEND_API_KEY` is set; the contact form saves messages to `website/messages.json`. Both files are gitignored.
 
+## Screens
+
+<p align="center">
+  <img src="docs/media/features.jpg" alt="What raises the score: each rule lights up and fills the meter" width="49%">
+  <img src="docs/media/pricing.jpg" alt="Pricing: one free self-hosted plan and Pro marked coming soon" width="49%">
+</p>
+
+<table>
+<tr>
+<td width="30%" valign="top"><img src="docs/media/mobile.jpg" alt="The AegisTrace site on a phone"></td>
+<td valign="top">
+
+**What raises the score** (left, above) plays one run going wrong as you scroll. Each rule lights up when you reach it and adds its weight to the meter, which turns red when it crosses the 0.8 kill line.
+
+**Pricing** is one free, self-hosted plan, which is everything in this repo, and a Pro plan marked coming soon.
+
+**On a phone** (right) the sections stack in reading order and the buttons go full width. The trace preview keeps its timestamps and per-step scores, and the code examples scroll sideways instead of shrinking the text.
+
+</td>
+</tr>
+</table>
+
 ## Engine API
 
 | Method | Path | Purpose |
@@ -171,3 +222,10 @@ The LangChain tests skip themselves unless `langchain-core` is installed.
 | `VITE_API_URL` | dashboard | `http://localhost:8000` |
 | `RESEND_API_KEY`, `RESEND_FROM` | website | unset, no confirmation emails |
 | `NEXT_PUBLIC_SITE_URL` | website | `http://localhost:3000` |
+
+---
+
+<p align="center">
+  <img src="docs/media/logo.svg" alt="" width="28"><br>
+  <sub>Made by Manas Dhanawat. Know what your agent did, and stop it before it does it again.</sub>
+</p>
