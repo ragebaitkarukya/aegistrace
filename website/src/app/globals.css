@@ -216,3 +216,7 @@ pre {
     a, button, input, select, textarea, label { touch-action: manipulation; }
     button { -webkit-user-select: none; user-select: none; }
 }
+
+/* The preloader is skipped for a session that has seen it, and without JavaScript. */
+html[data-preloaded] .preloader { display: none; }
+@media (scripting: none) { .preloader { display: none; } }

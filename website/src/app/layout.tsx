@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/ui/navbar"
 import { Footerdemo } from "@/components/ui/footer-section"
 import { SmoothScroll } from "@/components/motion/smooth-scroll"
+import { Preloader } from "@/components/motion/preloader"
 
 const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono" });
@@ -65,8 +66,13 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+        <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+            <head>
+                {/* Mark a session that has already seen the preloader before first paint. */}
+                <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("aegistrace-preloaded"))document.documentElement.dataset.preloaded="1"}catch(e){}` }} />
+            </head>
             <body className="aegis-page-bg font-sans antialiased">
+                <Preloader />
                 <SmoothScroll />
                 <Navbar />
                 {children}
